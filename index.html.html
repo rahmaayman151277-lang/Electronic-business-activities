@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الاختبارات التفاعلية - الأعمال الإلكترونية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
+      --primary-bg: #eff6ff;
+      --cert-blue: #6488b4;
+      --cert-dark: #263547;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      flex: 1;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 34px 24px;
+      text-align: center;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 28px -6px rgba(30, 58, 138, 0.28);
+    }
+    .badge-inst {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    .hero h1 { font-size: 1.85rem; font-weight: 900; margin-bottom: 8px; }
+    .hero p { font-size: 1rem; opacity: 0.94; max-width: 700px; margin: 0 auto; }
+
+    /* Cards Grid */
+    .exams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 18px;
+    }
+    .exam-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .exam-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary-light);
+      box-shadow: 0 14px 26px -8px rgba(37, 99, 235, 0.18);
+    }
+    .exam-tag {
+      align-self: flex-start;
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .exam-card h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+    .exam-card p { font-size: 0.89rem; color: var(--muted); margin-bottom: 16px; }
+    .exam-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-height: 44px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
+
+    /* Name Screen */
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 580px;
+      margin: 20px auto;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+    .input-group { margin: 18px 0; }
+    .input-group label { display: block; font-weight: 800; margin-bottom: 8px; }
+    .input-group input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus { outline: none; border-color: var(--primary-light); }
+    .cert-hint {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    /* Quiz Sticky Header */
+    .quiz-topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+    .quiz-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Navigator Grid */
+    .nav-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .nav-title { font-size: 0.88rem; font-weight: 800; margin-bottom: 10px; color: var(--muted); }
+    .nav-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .q-num {
+      background: var(--primary-bg);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .q-type { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .q-text { font-size: 1.08rem; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-weight: 600;
+    }
+    .option-item:hover { border-color: var(--primary-light); background: #f8fafc; }
+    .option-item.selected { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .option-item.selected .option-letter { background: var(--primary); color: #fff; }
+
+    /* Custom Modal Dialog (replaces alert/confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal-card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .modal-card p { color: var(--muted); margin-bottom: 20px; font-weight: 600; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+    /* Results & Certificate */
+    .score-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .score-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: var(--primary-bg);
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      border: 4px solid var(--primary);
+    }
+    .score-circle .big { font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
+    .score-circle .sub { font-size: 0.88rem; font-weight: 800; }
+
+    .cert-wrapper { margin: 24px auto; max-width: 820px; }
+    .certificate-box {
+      position: relative;
+      background: #ffffff;
+      border: 14px solid #9cb4d2;
+      padding: 32px 38px;
+      text-align: center;
+      color: var(--cert-dark);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(100, 136, 180, 0.06) 0%, transparent 52%),
+        repeating-radial-gradient(circle at 82% 72%, transparent 0, transparent 26px, rgba(100, 136, 180, 0.07) 27px, transparent 28px);
+    }
+    .cert-inner-border {
+      border: 2px solid var(--cert-blue);
+      padding: 28px 22px;
+      position: relative;
+    }
+    .cert-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--cert-blue);
+    }
+    .cert-corner.tl { top: 6px; left: 6px; border-right: none; border-bottom: none; }
+    .cert-corner.tr { top: 6px; right: 6px; border-left: none; border-bottom: none; }
+    .cert-corner.bl { bottom: 6px; left: 6px; border-right: none; border-top: none; }
+    .cert-corner.br { bottom: 6px; right: 6px; border-left: none; border-top: none; }
+
+    .cert-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--cert-dark);
+      border-top: 2px solid var(--cert-blue);
+      border-bottom: 2px solid var(--cert-blue);
+      display: inline-block;
+      padding: 4px 36px;
+      margin-bottom: 16px;
+    }
+    .cert-subtitle { font-size: 1.12rem; color: #475569; font-weight: 700; margin-bottom: 8px; }
+    .cert-student-name {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--cert-blue);
+      border-bottom: 1.5px solid #cbd5e1;
+      display: inline-block;
+      padding: 0 32px 6px;
+      margin-bottom: 16px;
+    }
+    .cert-body { font-size: 1.05rem; font-weight: 700; color: #334155; max-width: 600px; margin: 0 auto 12px; }
+    .cert-exam-info { font-size: 1rem; font-weight: 800; color: var(--cert-dark); margin-bottom: 26px; }
+    .cert-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding: 0 18px;
+      gap: 12px;
+    }
+    .cert-sign-col { text-align: center; min-width: 150px; }
+    .cert-sign-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-style: italic;
+      color: var(--cert-dark);
+      border-bottom: 2px dotted #64748b;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+    }
+    .cert-sign-label { font-size: 0.92rem; font-weight: 800; color: #1e293b; }
+    .cert-seal {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f6e08d 0%, #d4af37 50%, #aa8220 100%);
+      border: 4px solid #fff;
+      box-shadow: 0 4px 12px rgba(170, 130, 32, 0.45), inset 0 0 0 3px #b89228;
+      flex-shrink: 0;
+    }
+    .cert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    /* Review Cards */
+    .review-card {
+      background: var(--card);
+      border-right: 5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .review-card.correct { border-right-color: var(--success); }
+    .review-card.wrong { border-right-color: var(--danger); }
+    .explanation-box {
+      margin-top: 12px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      color: #1e293b;
+      border-right: 3px solid var(--primary);
+    }
+
+    /* Clean Transparent Subtle Footer */
+    .site-footer {
+      text-align: center;
+      padding: 24px 16px;
+      margin-top: 36px;
+      border-top: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      direction: ltr;
+    }
+    .site-footer span {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      color: #475569;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .site-footer strong { color: var(--primary); font-weight: 800; }
+
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .certificate-box { padding: 18px 14px; border-width: 10px; }
+      .cert-title { font-size: 1.8rem; padding: 4px 20px; }
+      .cert-student-name { font-size: 1.5rem; }
+      .cert-footer-row { flex-direction: column; }
+    }
+    @media print {
+      .no-print, .site-footer { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 1. Home Screen -->
+    <section id="home-screen">
+      <div class="hero">
+        <div class="badge-inst">المعهد العالي للعلوم الإدارية بالقطامية • قسم نظم معلومات الأعمال</div>
+        <h1>منصة الاختبارات التفاعلية — مادة الأعمال الإلكترونية</h1>
+        <p>اختر الاختبار المطلوب للتدريب الشامل مع التصحيح الفوري والتعليل التفصيلي لكل سؤال وشهادات تقدير للمتفوقين</p>
+      </div>
+      <div id="exams-list" class="exams-grid"></div>
+    </section>
+
+    <!-- 2. Student Name Screen -->
+    <section id="name-screen" class="hidden">
+      <div class="card-box">
+        <span id="selected-exam-tag" class="exam-tag"></span>
+        <h2 id="selected-exam-title" style="margin-bottom:8px;"></h2>
+        <p id="selected-exam-desc" style="color:var(--muted); margin-bottom:14px;"></p>
+        <div id="selected-exam-cert-rule" class="cert-hint"></div>
+
+        <div class="input-group">
+          <label for="student-name-input">أدخل اسمك ثلاثياً كما تريده أن يُطبع في شهادة التقدير:</label>
+          <input type="text" id="student-name-input" placeholder="اكتب اسمك الثلاثي هنا..." />
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button class="btn btn-primary" onclick="startQuiz()">ابدأ الاختبار الآن</button>
+          <button class="btn btn-outline" onclick="goHome()">رجوع</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Quiz Screen -->
+    <section id="quiz-screen" class="hidden">
+      <div class="quiz-topbar">
+        <div class="quiz-stats">
+          <span id="quiz-header-title"></span>
+          <span id="quiz-student-badge" style="color:var(--primary);"></span>
+          <span id="quiz-progress-text">تمت الإجابة: 0 / 0</span>
+          <span id="quiz-timer">⏱ 00:00</span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <div class="nav-panel">
+        <div class="nav-title">لوحة التنقل السريع بين الأسئلة (اضغط على رقم السؤال للانتقال إليه):</div>
+        <div id="nav-dots" class="nav-dots"></div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:24px;">
+        <button class="btn btn-outline" onclick="requestExit()">إلغاء والعودة للرئيسية</button>
+        <button class="btn btn-success" style="padding:14px 30px; font-size:1.05rem;" onclick="requestSubmit()">تسليم الاختبار وعرض النتيجة والتعليل ✓</button>
+      </div>
+    </section>
+
+    <!-- 4. Results & Certificate Screen -->
+    <section id="result-screen" class="hidden">
+      <div class="score-banner">
+        <div class="score-circle">
+          <span class="big" id="res-score">0/0</span>
+          <span class="sub" id="res-percent">0%</span>
+        </div>
+        <h2 id="res-title" style="margin-bottom:6px;"></h2>
+        <p id="res-subtitle" style="color:var(--muted); font-weight:700;"></p>
+      </div>
+
+      <!-- Certificate Section -->
+      <div id="certificate-section" class="cert-wrapper hidden">
+        <div id="certificate-capture" class="certificate-box">
+          <div class="cert-inner-border">
+            <span class="cert-corner tl"></span>
+            <span class="cert-corner tr"></span>
+            <span class="cert-corner bl"></span>
+            <span class="cert-corner br"></span>
+            <div class="cert-title">شهادة تقدير</div>
+            <div class="cert-subtitle">تقدم هذه الشهادة إلى</div>
+            <div class="cert-student-name" id="cert-name-display">اسم الطالب</div>
+            <div class="cert-body">
+              تهانينا لك على مستواك الرائع مع الشكر والتقدير<br/>
+              وأطيب الأمنيات لك بالمزيد من النجاح والتوفيق.
+            </div>
+            <div class="cert-exam-info" id="cert-exam-display"></div>
+            <div class="cert-footer-row">
+              <div class="cert-sign-col">
+                <div class="cert-sign-val" id="cert-date-display"></div>
+                <div class="cert-sign-label">التاريخ</div>
+              </div>
+              <div class="cert-seal"></div>
+              <div class="cert-sign-col">
+                <div class="cert-sign-val">Eng Rahma ayman</div>
+                <div class="cert-sign-label">الإمضاء</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cert-actions no-print">
+          <button class="btn btn-primary" style="width:auto;" onclick="downloadCertPNG()">🖼️ تحميل الشهادة كصورة (PNG)</button>
+          <button class="btn btn-success" onclick="downloadCertPDF()">📄 تحميل الشهادة كملف (PDF)</button>
+        </div>
+      </div>
+
+      <div id="no-cert-msg" class="cert-hint hidden" style="text-align:center; max-width:680px; margin:0 auto 22px;"></div>
+
+      <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin:24px 0 16px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-outline" onclick="filterReview('all')">الكل</button>
+          <button class="btn btn-outline" onclick="filterReview('wrong')">الإجابات الخاطئة فقط</button>
+          <button class="btn btn-outline" onclick="filterReview('correct')">الإجابات الصحيحة فقط</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-outline" onclick="window.print()">🖨️ طباعة التقرير</button>
+          <button class="btn btn-primary" style="width:auto;" onclick="goHome()">اختبار آخر</button>
+        </div>
+      </div>
+
+      <div id="review-container"></div>
+    </section>
+  </div>
+
+  <!-- Custom Modal -->
+  <div id="custom-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modal-title">تنبيه</h3>
+      <p id="modal-text"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>Made by <strong>Eng Rahma ayman</strong></span>
+  </footer>
+
+  <script>
+    const EXAMS_DATA = [
+      {
+        id: "ch1",
+        tag: "الفصل الأول • 70 سؤالاً",
+        title: "بنك أسئلة الفصل الأول: مقدمة إلى الأعمال الإلكترونية والتجارة الإلكترونية",
+        description: "يشمل 40 سؤال اختيار من متعدد و30 سؤال صواب وخطأ تغطي المفاهيم والمنظورات ومصفوفة كوبل ونماذج الإيرادات والأمان.",
+        certMinScore: 65,
+        questions: [
+          { q: "تُعرّف الأعمال الإلكترونية (E-Business) بأنها:", options: ["عمليات البيع والشراء فقط عبر الإنترنت", "استخدام تكنولوجيا المعلومات والاتصالات في إدارة كافة الأنشطة والعمليات داخل المؤسسة وخارجها", "التسويق عبر منصات التواصل الاجتماعي حصراً", "تصميم المواقع التجارية وتطبيقات الهاتف"], answer: 1, explanation: "الأعمال الإلكترونية مفهوم أوسع يشمل إدارة كافة العمليات الداخلية والخارجية للمؤسسة رقمياً." },
+          { q: "العلاقة بين الأعمال الإلكترونية والتجارة الإلكترونية هي أن:", options: ["التجارة الإلكترونية أوسع وتشمل الأعمال الإلكترونية", "المفهومان متطابقان تماماً ولا فرق بينهما", "التجارة الإلكترونية رافد وجزء أساسي يندرج داخل منظومة الأعمال الإلكترونية", "لا توجد أي علاقة بين المفهومين"], answer: 2, explanation: "الأعمال الإلكترونية هي النهر الشامل، والتجارة الإلكترونية أحد روافده الأساسية المختصة بالمعاملات التجارية." },
+          { q: "أي الأنشطة التالية يُعد أعمالاً إلكترونية دون أن يكون تجارة إلكترونية؟", options: ["شراء هاتف من متجر إلكتروني", "دفع فاتورة الكهرباء عبر تطبيق بنكي", "تقديم موظف طلب إجازة عبر نظام الموارد البشرية الإلكتروني (E-HRM)", "حجز تذكرة طيران عبر الإنترنت"], answer: 2, explanation: "إدارة الموارد البشرية إلكترونياً عملية داخلية تدخل ضمن الأعمال الإلكترونية ولا تتضمن صفقة بيع أو شراء." },
+          { q: "بلغ حجم التجارة الإلكترونية العالمية في عام 2024 أكثر من:", options: ["2.5 تريليون دولار", "4.1 تريليون دولار", "6.3 تريليون دولار", "10 تريليون دولار"], answer: 2, explanation: "بلغ حجم التجارة الإلكترونية العالمية 6.3 تريليون دولار عام 2024، ومن المتوقع وصوله إلى 8 تريليون دولار بحلول 2027." },
+          { q: "المنظور الذي يُعرّف التجارة الإلكترونية بأنها «توصيل المعلومات والمنتجات والخدمات والمدفوعات عبر خطوط الهاتف أو الشبكات» هو:", options: ["منظور العمليات التجارية", "منظور الاتصالات", "منظور الخدمات", "منظور الإنترنت"], answer: 1, explanation: "منظور الاتصالات يركز على نقل البيانات والمدفوعات عبر الشبكات ووسائل الاتصال." },
+          { q: "المنظور الذي ينظر للتجارة الإلكترونية بوصفها «تطبيق التكنولوجيا نحو أتمتة المعاملات التجارية وسير العمل» هو:", options: ["منظور العمليات التجارية (Business Process)", "منظور الاتصالات", "منظور الخدمات", "المنظور الاجتماعي"], answer: 0, explanation: "منظور العمليات التجارية يهتم بأتمتة الإجراءات وسير العمل داخل وخارج المنظمة." },
+          { q: "من أبرز الفروق بين الأعمال التقليدية والإلكترونية من حيث النطاق الجغرافي:", options: ["النطاق الإلكتروني محلي والتقليدي عالمي", "النطاق الإلكتروني عالمي بلا حدود والتقليدي محلي أو إقليمي محدود", "كلاهما يقتصر على السوق المحلي", "البيئة التقليدية تعمل 24/7 والإلكترونية محددة بساعات"], answer: 1, explanation: "التجارة الإلكترونية تزيل الحواجز الجغرافية وتتيح الوصول لأسواق عالمية على مدار الساعة." },
+          { q: "ظهرت تقنيات تبادل البيانات الإلكتروني (EDI) والتحويل الإلكتروني للأموال (EFT) في مرحلة:", options: ["ظهور الويب (1991–1999)", "ما قبل الإنترنت (1960–1990)", "فقاعة الدوت كوم (2000–2009)", "التجارة الاجتماعية (2010–2019)"], answer: 1, explanation: "استخدمت الشركات الكبرى EDI وEFT عبر شبكات القيمة المضافة قبل انتشار الإنترنت التجاري." },
+          { q: "تأسست شركتا Amazon و eBay وظهرت متصفحات الويب التجارية خلال مرحلة:", options: ["ما قبل الإنترنت", "ظهور الويب (1991–1999)", "التحول المتسارع (2020–الحاضر)", "التجارة الصوتية"], answer: 1, explanation: "تأسست Amazon عام 1994 وeBay عام 1995 في بداية ظهور الويب التجاري." },
+          { q: "أدى إطلاق هاتف iPhone عام 2007 ومتجر App Store عام 2008 إلى تدشين عصر:", options: ["تبادل البيانات الإلكتروني", "التجارة عبر المحمول (M-Commerce)", "الويب الساكن فقط", "البريد الورقي"], answer: 1, explanation: "الهواتف الذكية ومتاجر التطبيقات أطلقت ثورة التجارة عبر المحمول." },
+          { q: "الشبكة الخاصة داخل المؤسسة التي تقتصر على موظفيها فقط وتستخدم تقنيات الإنترنت تُسمى:", options: ["Extranet", "Intranet", "Darknet", "Public Web"], answer: 1, explanation: "الإنترانت (Intranet) شبكة داخلية خاصة بالموظفين، بينما الإكسترانت تربط الشركاء والموردين الخارجيين." },
+          { q: "تُعرف الشبكة التي تربط المؤسسة بمورديها وشركائها التجاريين المعتمدين خارجياً باسم:", options: ["Intranet", "Extranet", "LAN", "Bluetooth"], answer: 1, explanation: "الإكسترانت (Extranet) تسمح بتبادل آمن للبيانات بين الشركة وشركائها الخارجيين." },
+          { q: "الخاصية التي تتيح للمتجر الإلكتروني تقديم توصيات وعروض مفصلة لكل عميل بناءً على سلوكه وتفضيلاته هي:", options: ["التفاعلية", "التخصيص (Personalization)", "الوصول العالمي", "المعايير العالمية"], answer: 1, explanation: "التخصيص يستخدم البيانات والذكاء الاصطناعي لتفصيل التجربة لكل مستخدم." },
+          { q: "عدد الأنماط التي تُبرزها مصفوفة كوبل (Coppel) للتطبيقات الإلكترونية هو:", options: ["ثلاثة أنماط", "ستة أنماط", "تسعة أنماط", "اثنا عشر نمطاً"], answer: 2, explanation: "تضم المصفوفة 3 أطراف (G, B, C) × 3 أطراف = 9 أنماط للعلاقات الإلكترونية." },
+          { q: "تقديم شركة لعطاء في مناقصة حكومية إلكترونية يُصنّف ضمن نمط:", options: ["G2B", "B2G", "B2B", "C2G"], answer: 1, explanation: "الشركة (B) هي الطرف المبادر بتقديم الخدمة أو العطاء للحكومة (G) لذا يُرمز له B2G." },
+          { q: "سداد المواطن للضرائب أو رسوم المرور عبر بوابة حكومية إلكترونياً يُصنّف ضمن نمط:", options: ["G2C", "C2G", "B2C", "G2G"], answer: 1, explanation: "المواطن المستهلك (C) يبادر بالدفع للحكومة (G) فيُصنف C2G." },
+          { q: "النموذج الذي يُمثّل نحو 80% من إجمالي حجم التجارة الإلكترونية عالمياً هو:", options: ["B2C", "C2C", "B2B", "C2B"], answer: 2, explanation: "رغم شهرة B2C، يستحوذ B2B على نحو 80% من إجمالي القيمة المالية بسبب ضخامة صفقات الشركات." },
+          { q: "منصات العمل الحر مثل Upwork و Freelancer و Shutterstock تُمثّل نموذج:", options: ["B2B", "C2B (المستهلك إلى الأعمال)", "G2C", "B2G"], answer: 1, explanation: "في نموذج C2B يقدم الأفراد خدماتهم أو محتواهم للشركات مقابل أجر." },
+          { q: "منصات البيع بين الأفراد مثل OLX / Dubizzle و eBay تُعد مثالاً واضحاً على نموذج:", options: ["B2G", "C2C (المستهلك إلى المستهلك)", "G2B", "B2B"], answer: 1, explanation: "تتيح هذه المنصات للأفراد بيع السلع المستعملة أو الجديدة لأفراد آخرين مباشرة." },
+          { q: "نموذج الإيراد الذي تُقدّم فيه الشركة نسخة مجانية أساسية للأبد مع نسخة مدفوعة بمزايا متقدمة هو:", options: ["نموذج الاشتراك (Subscription)", "نموذج الفريميوم (Freemium)", "نموذج العمولة (Commission)", "نموذج الإعلانات"], answer: 1, explanation: "Freemium يجمع بين Free (مجاني دائم) وPremium (مدفوع للمزايا الإضافية) مثل Spotify وZoom." },
+          { q: "تعتمد منصات الوساطة مثل Uber و Airbnb و Amazon Marketplace بشكل رئيسي على نموذج إيراد:", options: ["العمولة على المعاملات (Transaction Fee / Commission)", "البيع المباشر فقط", "التبرعات", "الترخيص الحكومي"], answer: 0, explanation: "تحصل المنصة على نسبة مئوية أو رسوم ثابتة مقابل كل صفقة تتم عبرها." },
+          { q: "نموذج التجارة الإلكترونية الذي يعتمد على الشراء عبر البث المباشر التفاعلي للفيديو يُسمى:", options: ["التجارة الصوتية (Voice Commerce)", "التجارة الحية (Live Commerce)", "التجارة السريعة (Q-Commerce)", "التجارة التقليدية"], answer: 1, explanation: "التجارة الحية تدمج البث المباشر مع الشراء الفوري وتحقق معدلات تحويل مرتفعة جداً." },
+          { q: "تُعرف خدمات التوصيل الفائق السرعة خلال أقل من 30 إلى 60 دقيقة (مثل طلبات مارت وبريدفاست) باسم:", options: ["التجارة السريعة (Quick Commerce / Q-Commerce)", "التجارة البطيئة", "التجارة الصناعية", "التجارة الحكومية"], answer: 0, explanation: "Q-Commerce تركز على تلبية الاحتياجات اليومية بسرعة فائقة عبر مستودعات محلية صغيرة." },
+          { q: "أسهمت جائحة كوفيد-19 في تسريع التحول الرقمي والتجارة الإلكترونية بما يعادل نحو:", options: ["سنة واحدة", "3 سنوات", "7 سنوات", "15 سنة"], answer: 2, explanation: "أشارت الدراسات إلى أن كوفيد-19 سرّع وتيرة التحول الرقمي بما يعادل 7 سنوات." },
+          { q: "تُعد منطقة الشرق الأوسط وشمال أفريقيا من حيث نمو التجارة الإلكترونية:", options: ["الأبطأ نمواً عالمياً", "من أسرع المناطق نمواً في العالم", "متوقفة عن النمو", "تعتمد على البريد الورقي"], answer: 1, explanation: "تشهد المنطقة العربية والشرق الأوسط معدلات نمو متسارعة مدفوعة بالشباب وانتشار الهواتف الذكية." },
+          { q: "تبلغ نسبة المرتجعات في التجارة الإلكترونية عالمياً في المتوسط نحو:", options: ["2%", "10%", "30%", "75%"], answer: 2, explanation: "تصل نسبة المرتجعات في التسوق الإلكتروني إلى نحو 30% خاصة في الملابس لعدم تجربة المنتج مسبقاً." },
+          { q: "الحل التقني الأنسب للتغلب على تحدي عدم قدرة العميل على تجربة المنتج قبل الشراء هو:", options: ["إلغاء صور المنتجات", "استخدام تقنيات الواقع المعزز (AR) وأدوات القياس الذكية", "رفع أسعار الشحن", "حذف التقييمات"], answer: 1, explanation: "الواقع المعزز يتيح تجربة افتراضية للمنتج قبل الشراء مما يقلل المرتجعات." },
+          { q: "تُستخدم شبكة توصيل المحتوى (CDN) في البنية التحتية للتجارة الإلكترونية بهدف:", options: ["تشفير أرقام البطاقات", "تسريع تحميل صفحات المتجر للمستخدمين حول العالم", "إصدار الفواتير الضريبية", "تعيين الموظفين"], answer: 1, explanation: "تقوم CDN بتوزيع نسخ من محتوى الموقع على خوادم قريبة جغرافياً من الزائر لتسريع التحميل." },
+          { q: "من أمثلة خدمات الشراء الآن والدفع لاحقاً (BNPL) المنتشرة في المنطقة العربية:", options: ["PayPal و Stripe", "تمارا (Tamara) وتابي (Tabby)", "Shopify و Magento", "AWS و Azure"], answer: 1, explanation: "تمارا وتابي من أشهر منصات الدفع الآجل المقسم على أقساط بدون فوائد في المنطقة." },
+          { q: "الهجمات الإلكترونية التي تهدف إلى إغراق خادم المتجر بطلبات وهمية ضخمة لتعطيله عن العمل تُسمى:", options: ["SQL Injection", "هجمات حجب الخدمة الموزعة (DDoS)", "التصيد الاحتيالي", "التشفير المتماثل"], answer: 1, explanation: "هجمات DDoS تعطل الخادم وتمنع المستخدمين الحقيقيين من الوصول للموقع." },
+          { q: "الثغرة الأمنية التي يستغلها المهاجم لحقن أوامر خبيثة داخل نماذج الإدخال لاختراق قواعد البيانات تُسمى:", options: ["SQL Injection", "SSL/TLS", "2FA", "CDN"], answer: 0, explanation: "حقن SQL يستهدف قواعد البيانات غير المحمية لسرقة أو تعديل البيانات." },
+          { q: "المعيار الأمني العالمي الملزم لحماية بيانات بطاقات الدفع الإلكتروني ومعالجتها بأمان هو:", options: ["ISO 9001", "PCI DSS", "HTML5", "SEO"], answer: 1, explanation: "معيار PCI DSS يحدد ضوابط أمان بيانات صناعة بطاقات الدفع." },
+          { q: "تُستخدم شهادة SSL/TLS في المتاجر الإلكترونية من أجل:", options: ["تشفير البيانات المتبادلة بين متصفح العميل وخادم المتجر", "زيادة عدد المنتجات", "تصميم الشعار", "إرسال رسائل SMS"], answer: 0, explanation: "تؤمن SSL/TLS قناة الاتصال وتمنع التنصت على البيانات الحساسة." },
+          { q: "تُعد الخطوة الأولى عند تطوير استراتيجية أعمال إلكترونية لمشروع ناشئ هي:", options: ["شراء إعلانات ممولة فوراً", "تحديد الرؤية والأهداف الذكية (SMART) وتحليل السوق والمنافسين", "تعيين 100 موظف", "إغلاق الفروع"], answer: 1, explanation: "تبدأ الاستراتيجية السليمة بتحليل الوضع الراهن وصياغة أهداف SMART واضحة." },
+          { q: "يُعد عنصر الثقة (Trust) حجر الأساس في التجارة الإلكترونية بسبب:", options: ["غياب التفاعل المادي المباشر وتبادل بيانات مالية وشخصية عبر الشبكة", "انخفاض سرعة الإنترنت", "عدم وجود منافسين", "مجانية جميع المنتجات"], answer: 0, explanation: "لأن العميل يدفع قبل استلام المنتج ويشارك بياناته، فإن شارات الأمان والتقييمات وسياسة الاسترجاع تبني الثقة." },
+          { q: "من أبرز عوامل نجاح منصة نون (Noon) في السوق العربي:", options: ["تجاهل الدفع عند الاستلام", "بناء بنية لوجستية قوية وتوفير الدفع عند الاستلام ودعم اللغة العربية وتوطين التجربة", "البيع بالعملات الأجنبية فقط", "عدم وجود تطبيق هاتف"], answer: 1, explanation: "نجحت نون بفضل توطين الخدمة واللوجستيات السريعة وتنوع خيارات الدفع الملائمة للمستهلك العربي." },
+          { q: "نجحت شركة Amazon في بناء ميزة تنافسية مستدامة من خلال:", options: ["الاعتماد على مصدر دخل واحد فقط", "تنويع مصادر الإيرادات (متجر، Prime، سحابة AWS، إعلانات) والتركيز المهووس على العميل", "إلغاء التوصيل السريع", "العمل في دولة واحدة"], answer: 1, explanation: "تعتمد أمازون على منظومة متكاملة تجمع التجارة والسحابة AWS والاشتراكات والإعلانات." },
+          { q: "يُقصد بنموذج الأعمال (Business Model) في البيئة الإلكترونية:", options: ["تصميم ألوان الموقع فقط", "الطريقة التي تخلق بها المنشأة القيمة وتقدمها للعملاء وتحقق منها الإيرادات والأرباح", "نوع جهاز الكمبيوتر المستخدم", "اسم مدير الشركة"], answer: 1, explanation: "نموذج الأعمال يوضح عرض القيمة والجمهور المستهدف وقنوات التوزيع ومصادر الإيراد." },
+          { q: "عند مقارنة دورة اتخاذ القرار في B2B مقابل B2C نجد أن B2B يتميز بـ:", options: ["قرار فردي سريع وعاطفي", "دورة قرار أطول وأكثر عقلانية يشارك فيها عدة مسؤولين وقيمة صفقات أكبر", "قيمة معاملة صغيرة جداً", "غياب التفاوض"], answer: 1, explanation: "الشركات تشتري بكميات كبيرة وبإجراءات رسمية وموافقات متعددة." },
+          { q: "يشير مصطلح التجارة الصوتية (Voice Commerce) إلى:", options: ["إجراء عمليات البحث والشراء عبر المساعدات الصوتية الذكية مثل Alexa و Siri", "البيع في الأسواق الشعبية", "المكالمات الهاتفية التقليدية", "تسجيل البودكاست"], answer: 0, explanation: "التجارة الصوتية تعتمد على الأوامر الصوتية عبر الأجهزة الذكية لإتمام الطلبات." },
+          { q: "تقتصر الأعمال الإلكترونية على عمليات البيع والشراء عبر الإنترنت فقط.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الأعمال الإلكترونية أوسع وتشمل العمليات الداخلية وإدارة الموارد البشرية وسلاسل الإمداد." },
+          { q: "كل نشاط تجارة إلكترونية يُعد أعمالاً إلكترونية، وليس كل نشاط أعمال إلكترونية تجارة إلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ التجارة الإلكترونية جزء من الأعمال الإلكترونية." },
+          { q: "نموذج C2B يمثل النسبة الأكبر (80%) من إجمالي حجم التجارة الإلكترونية عالمياً.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ نموذج B2B هو الذي يمثل نحو 80% من الإجمالي." },
+          { q: "تُبرز مصفوفة كوبل (Coppel) تسعة أنماط للتعاملات الإلكترونية بين الحكومة والشركات والمستهلكين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة (G, B, C × G, B, C = 9 أنماط)." },
+          { q: "تُعد الشبكة الداخلية (Intranet) متاحة لعامة الجمهور على الإنترنت بدون قيود.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الإنترانت شبكة داخلية خاصة بموظفي المؤسسة فقط." },
+          { q: "التجارة الحية (Live Commerce) تحقق معدلات تحويل أعلى بكثير من التجارة الإلكترونية التقليدية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ التفاعل الفوري والإجابة المباشرة على الأسئلة خلال البث يرفعان التحويل." },
+          { q: "معيار PCI DSS يختص بحماية بيانات بطاقات الدفع الإلكتروني.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هو المعيار الدولي لأمن بيانات البطاقات." },
+          { q: "تُستخدم تقنية التحقق الثنائي (2FA) لزيادة أمان حسابات المستخدمين ومنع الاختراق.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تتطلب عاملين للتحقق من الهوية." },
+          { q: "لا تحتاج المتاجر الإلكترونية إلى سياسة استرجاع واضحة لأن العملاء يثقون بها تلقائياً.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ سياسة الاسترجاع الواضحة من أهم عوامل بناء الثقة." },
+          { q: "تعمل المتاجر الإلكترونية على مدار 24 ساعة طوال أيام الأسبوع دون التقيد بساعات عمل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ التوافر المستمر 24/7 من أهم خصائص التجارة الإلكترونية." },
+          { q: "يُقصد بنموذج الاشتراك (Subscription) دفع العميل رسوماً دورية (شهرية أو سنوية) مقابل الحصول على خدمة أو منتج.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ مثل منصات البث والبرمجيات السحابية." },
+          { q: "ظهرت تقنية تبادل البيانات الإلكتروني (EDI) بعد انتشار منصات التواصل الاجتماعي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ ظهرت EDI في مرحلة ما قبل الإنترنت (1960–1990)." },
+          { q: "يُعد الذكاء الاصطناعي والواقع المعزز من أبرز محركات مستقبل التجارة الإلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يسهمان في التخصيص والتجربة التفاعلية." },
+          { q: "تقتصر فوائد التجارة الإلكترونية على الشركات الكبرى ولا تستفيد منها الشركات الصغيرة والمتوسطة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ أتاحت التجارة الإلكترونية للشركات الصغيرة الوصول لأسواق عالمية بتكلفة منخفضة." },
+          { q: "المعاملات الحكومية الموجهة للمواطنين مثل استخراج الوثائق إلكترونياً تُصنّف ضمن نمط G2C.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Government to Citizen." },
+          { q: "تتميز التجارة الإلكترونية بارتفاع تكلفة المعاملة الواحدة مقارنة بالتجارة التقليدية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الأتمتة تخفض تكلفة المعاملة بشكل ملحوظ." },
+          { q: "يسهم نظام إدارة علاقات العملاء (CRM) في تحسين تجربة العميل وزيادة ولائه.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ ينظم بيانات وتفاعلات العملاء لتقديم خدمة أفضل." },
+          { q: "تُعد هجمات XSS من التهديدات الأمنية التي تستهدف تطبيقات الويب لسرقة بيانات المستخدمين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Cross-Site Scripting من أشهر ثغرات الويب." },
+          { q: "نموذج B2G يشير إلى المعاملات التي تقدمها الحكومة للمستهلكين الأفراد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ B2G بين الشركات والحكومة، أما الحكومة للمستهلك فهو G2C." },
+          { q: "تساعد شبكة توصيل المحتوى (CDN) على تقليل زمن تحميل الصفحات وتحسين تجربة المستخدم.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تقرّب المحتوى من موقع الزائر الجغرافي." },
+          { q: "تُعد الشفافية في عرض الأسعار ورسوم الشحن من متطلبات بناء الثقة في المتاجر الإلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ الرسوم المخفية تسبب ترك السلة وفقدان الثقة." },
+          { q: "انهارت فقاعة الدوت كوم في عامي 2000–2001 لكن الشركات ذات نماذج الأعمال القوية نجت وتطورت.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ مثل Amazon و eBay." },
+          { q: "تُعد التجارة الاجتماعية (Social Commerce) بيع المنتجات مباشرة عبر منصات التواصل الاجتماعي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تدمج التصفح الاجتماعي مع الشراء الفوري." },
+          { q: "يتطلب البدء في مشروع تجارة إلكترونية بناء متجر تقليدي ضخم أولاً قبل إطلاق الموقع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يمكن البدء رقمياً بالكامل بتكاليف تأسيس منخفضة." },
+          { q: "يركز منظور الخدمات في التجارة الإلكترونية على خفض تكلفة الخدمة وتحسين جودتها وسرعة تقديمها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ ينظر للتجارة الإلكترونية كأداة للارتقاء بمستوى الخدمة." },
+          { q: "التشفير بتقنية AES-256 يُستخدم لحماية البيانات المخزنة في قواعد البيانات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هو من أقوى معايير التشفير المعتمدة عالمياً." },
+          { q: "تُعد التحديات اللوجستية مثل تأخير التوصيل وارتفاع تكلفته من أهم عقبات التجارة الإلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ وتُحل عبر شراكات لوجستية متعددة ومراكز توزيع محلية." },
+          { q: "يقتصر الدفع الإلكتروني على البطاقات الائتمانية ولا يشمل المحافظ الرقمية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يشمل المحافظ الإلكترونية، التحويلات، وخدمات BNPL." },
+          { q: "التنسيق وتبادل البيانات إلكترونياً بين الوزارات والجهات الحكومية يُصنّف ضمن نمط G2G.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Government to Government." },
+          { q: "الأهداف المصاغة وفق معايير SMART يجب أن تكون محددة وقابلة للقياس وقابلة للتحقيق وواقعية ومحددة بزمن.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Specific, Measurable, Achievable, Relevant, Time-bound." }
+        ]
+      },
+      {
+        id: "ch2",
+        tag: "الفصل الثاني • 70 سؤالاً",
+        title: "بنك أسئلة الفصل الثاني: مفهوم وأهمية التسويق الإلكتروني",
+        description: "يشمل 40 سؤال اختيار من متعدد و30 سؤال صواب وخطأ تغطي تعريفات التسويق الرقمي، القمع التسويقي، المزيج 7Ps، وقنوات التسويق.",
+        certMinScore: 65,
+        questions: [
+          { q: "يُعرّف التسويق الإلكتروني (Digital Marketing) وفقاً لـ Kotler & Keller (2024) بأنه:", options: ["طباعة المنشورات وتوزيعها في الشوارع", "تخطيط وتنفيذ الأنشطة التسويقية باستخدام الوسائط الرقمية والتفاعلية لتحقيق الأهداف وبناء علاقات مستدامة", "البيع عبر الهاتف الأرضي فقط", "إغلاق جميع قنوات البيع الرقمية"], answer: 1, explanation: "يركز تعريف كوتلر وكيلر على استخدام الوسائط الرقمية والتفاعلية لبناء علاقات مستدامة مع العملاء." },
+          { q: "تجاوز الإنفاق العالمي على الإعلانات الرقمية في عام 2024 حاجز:", options: ["100 مليار دولار", "300 مليار دولار", "680 مليار دولار", "50 مليار دولار"], answer: 2, explanation: "تجاوز الإنفاق الإعلاني الرقمي عالمياً 680 مليار دولار متفوقاً على الإعلانات التقليدية." },
+          { q: "يقل متوسط تكلفة التسويق الإلكتروني عن التسويق التقليدي بنحو:", options: ["10%", "25%", "61%", "95%"], answer: 2, explanation: "تشير الإحصاءات إلى أن التسويق الإلكتروني أقل تكلفة بنسبة 61% في المتوسط مع دقة استهداف أعلى." },
+          { q: "من أهم الفروق بين التسويق الإلكتروني والتقليدي من حيث اتجاه التواصل:", options: ["الإلكتروني أحادي الاتجاه والتقليدي ثنائي", "الإلكتروني تفاعلي ثنائي الاتجاه ومستمر، بينما التقليدي أحادي الاتجاه", "كلاهما أحادي الاتجاه", "لا يوجد تواصل في التسويق الإلكتروني"], answer: 1, explanation: "يتيح التسويق الإلكتروني حواراً فورياً وتفاعلاً مباشراً بين العلامة التجارية والجمهور." },
+          { q: "تُسمى المرحلة الأولى في قمع التسويق (Marketing Funnel) التي يكتشف فيها العميل العلامة التجارية لأول مرة:", options: ["أسفل القمع (BOFU)", "وسط القمع (MOFU)", "أعلى القمع (TOFU - مرحلة الوعي)", "مرحلة الولاء"], answer: 2, explanation: "TOFU (Top of Funnel) هي مرحلة الوعي وجذب الانتباه لجمهور جديد." },
+          { q: "المرحلة التي يكون العميل فيها قد أدرك حاجته وشرع يقارن بين البدائل والحلول المتاحة هي:", options: ["أعلى القمع (TOFU)", "وسط القمع (MOFU - مرحلة الاهتمام والتقييم)", "أسفل القمع (BOFU)", "مرحلة ما بعد البيع"], answer: 1, explanation: "MOFU (Middle of Funnel) تركز على تثقيف العميل ومساعدته في مقارنة الحلول." },
+          { q: "تُسمى مرحلة اتخاذ قرار الشراء الفعلي وإتمام الصفقة في قمع التسويق:", options: ["TOFU", "MOFU", "BOFU (أسفل القمع - مرحلة الفعل/التحويل)", "مرحلة الإدراك"], answer: 2, explanation: "BOFU (Bottom of Funnel) هي المرحلة الحاسمة لتحويل العميل المحتمل إلى مشترٍ فعلي." },
+          { q: "الخطأ التسويقي الشائع عند عرض خصومات وطلب الشراء الفوري من جمهور لم يسمع بالعلامة التجارية من قبل هو:", options: ["تقديم محتوى أعلى القمع لجمهور في أسفله", "تقديم محتوى أسفل القمع (BOFU) لجمهور ما زال في أعلى القمع (TOFU)", "الاهتمام بخدمة العملاء", "تحسين سرعة الموقع"], answer: 1, explanation: "لا يشتري العميل مباشرة قبل بناء الوعي والثقة في مرحلتي TOFU و MOFU." },
+          { q: "القناة الرقمية الأعلى من حيث العائد على الاستثمار (ROI) حيث تحقق في المتوسط 42 دولاراً لكل دولار يُنفق هي:", options: ["الإعلانات المطبوعة", "التسويق عبر البريد الإلكتروني (Email Marketing)", "اللوحات الطرقية", "الراديو"], answer: 1, explanation: "البريد الإلكتروني يحقق أعلى عائد ROI (42:1) لأن المشتركين وافقوا مسبقاً وتكلفة الإرسال منخفضة جداً." },
+          { q: "العنصر الذي يحدد نحو 47% من قرار المستلم بفتح الرسالة البريدية من عدمه هو:", options: ["لون خلفية الرسالة", "سطر الموضوع (Subject Line)", "حجم الخط في التذييل", "عدد الصور"], answer: 1, explanation: "سطر الموضوع الجذاب والواضح هو العامل الحاسم في رفع معدل الفتح (Open Rate)." },
+          { q: "يزيد التخصيص (Personalization) في رسائل البريد الإلكتروني من معدل الفتح بنحو:", options: ["2%", "26%", "90%", "0%"], answer: 1, explanation: "استخدام اسم العميل وتخصيص العرض وفق اهتماماته يرفع معدل الفتح بنسبة 26%." },
+          { q: "وفق قاعدة 80/20 في التسويق بالمحتوى، يُوزع الجهد والموارد على النحو التالي:", options: ["80% لإنشاء المحتوى و20% للتوزيع", "20% لإنشاء المحتوى و80% للتوزيع والترويج له", "50% للإنشاء و50% للتوزيع", "100% للكتابة دون ترويج"], answer: 1, explanation: "المحتوى الرائع لن يحقق نتائج دون استثمار 80% من الجهد في نشره وتوزيعه للجمهور المستهدف." },
+          { q: "يحقق التسويق بالمحتوى على المدى الطويل مقارنة بالتسويق التقليدي:", options: ["3 أضعاف العملاء بتكلفة أقل بنسبة 62%", "عملاء أقل بتكلفة أعلى", "نفس النتائج تماماً", "نتائج ليوم واحد فقط"], answer: 0, explanation: "المحتوى القيم يبني أصلاً دائماً يجذب العملاء بتكلفة أقل بـ 62%." },
+          { q: "القنوات التي تمتلكها المنشأة وتتحكم فيها بالكامل مثل موقعها الإلكتروني وتطبيقها وقائمة بريدها تُسمى:", options: ["القنوات المدفوعة (Paid Media)", "القنوات المملوكة (Owned Media)", "القنوات المكتسبة (Earned Media)", "القنوات المستأجرة"], answer: 1, explanation: "Owned Media هي الأصول الرقمية المملوكة للشركة بالكامل." },
+          { q: "المراجعات الإيجابية ومشاركات العملاء التلقائية والتغطية الصحفية المجانية للعلامة تُصنف ضمن:", options: ["القنوات المملوكة (Owned)", "القنوات المدفوعة (Paid)", "القنوات المكتسبة (Earned Media)", "الإعلانات الممولة"], answer: 2, explanation: "Earned Media هي السمعة والانتشار الذي تكتسبه العلامة بفضل رضا العملاء وجودة التجربة." },
+          { q: "الإعلانات الممولة على Google ومنصات التواصل والرعايات المدفوعة تُصنف ضمن:", options: ["القنوات المكتسبة (Earned)", "القنوات المدفوعة (Paid Media)", "القنوات المملوكة (Owned)", "المحتوى العضوي"], answer: 1, explanation: "Paid Media هي المساحات الإعلانية التي تدفع الشركة مقابل الظهور أو النقرات فيها." },
+          { q: "تقضي قاعدة توزيع الميزانية التسويقية 70/20/10 بتخصيص:", options: ["70% للقنوات المجربة والمستقرة، 20% لتطوير القنوات الناشئة، و10% للتجريب واختبار أفكار جديدة", "70% للتجريب العشوائي و10% للقنوات الأساسية", "100% لقناة واحدة", "70% للرواتب و30% للإيجار"], answer: 0, explanation: "توازن هذه القاعدة بين أمان العائد (70%) والنمو (20%) والابتكار المحسوب (10%)." },
+          { q: "العناصر الثلاثة التي أُضيفت إلى المزيج التسويقي التقليدي (4Ps) ليصبح المزيج التسويقي الرقمي السباعي (7Ps) هي:", options: ["الجودة والسرعة والأمان", "الأشخاص (People) والعمليات (Process) والدليل المادي (Physical Evidence)", "السعر والترويج والتوزيع", "التصميم والبرمجة والاستضافة"], answer: 1, explanation: "المزيج السباعي يضيف People, Process, Physical Evidence إلى Product, Price, Place, Promotion." },
+          { q: "تقييمات المشترين وشارات الأمان (SSL) وسياسة الاسترجاع المعلنة في المتجر تمثل عنصر:", options: ["المكان (Place)", "الدليل المادي (Physical Evidence)", "التسعير (Price)", "الأشخاص (People)"], answer: 1, explanation: "الدليل المادي الرقمي يطمئن العميل ويثبت موثوقية المتجر في غياب المتجر الفعلي." },
+          { q: "روبوتات الدردشة (Chatbots) وفرق الدعم الفني عبر الإنترنت تمثل في المزيج التسويقي الرقمي عنصر:", options: ["المنتج", "الأشخاص (People)", "المكان", "الدليل المادي"], answer: 1, explanation: "People يشمل كل من يتفاعل مع العميل بشرياً أو عبر المساعدات الذكية." },
+          { q: "الشراء بنقرة واحدة (One-click Checkout) وأتمتة مسار الطلب والشحن يمثلان عنصر:", options: ["العمليات (Process)", "الترويج (Promotion)", "السعر (Price)", "المكان (Place)"], answer: 0, explanation: "Process تعني سهولة وانسيابية الإجراءات والخطوات التي يمر بها العميل." },
+          { q: "شركة ناشئة تسعى لتحقيق مبيعات فورية في أسبوع افتتاحها الأول، أي القنوات الرقمية أنسب لها؟", options: ["تحسين محركات البحث (SEO) فقط", "الإعلانات المدفوعة (PPC)", "كتابة مقالات طويلة وانتظار نتائجها بعد عام", "إرسال رسائل ورقية"], answer: 1, explanation: "الإعلانات المدفوعة تحقق ظهوراً ومبيعات فورية، بينما يحتاج SEO إلى عدة أشهر." },
+          { q: "المؤشر الذي يقيس نسبة الزوار الذين يغادرون الموقع من الصفحة الأولى دون القيام بأي تفاعل هو:", options: ["معدل التحويل (Conversion Rate)", "معدل الارتداد (Bounce Rate)", "معدل النقر (CTR)", "قيمة العميل (CLV)"], answer: 1, explanation: "ارتفاع معدل الارتداد يشير إلى عدم ملاءمة الصفحة أو بطئها أو ضعف تجربة المستخدم." },
+          { q: "يُقصد بصفحة الهبوط (Landing Page) في الحملات التسويقية:", options: ["الصفحة الرئيسية التي تضم كل أقسام الشركة", "صفحة ويب مخصصة مصممة لتوجيه الزائر القادم من حملة إعلانية نحو إجراء واحد محدد (CTA)", "صفحة سياسة الخصوصية", "صفحة اتصل بنا"], answer: 1, explanation: "صفحة الهبوط تركز على هدف واحد لزيادة معدل التحويل دون تشتيت الزائر." },
+          { q: "أهم قاعدة عند حساب العائد على الاستثمار (ROI) لحملة تسويقية هي:", options: ["حساب تكلفة الإعلان الممول فقط", "احتساب كافة التكاليف (الإعلان + التصميم + المحتوى + أجور الفريق)", "تجاهل التكاليف تماماً", "قسمة التكلفة على المبيعات"], answer: 1, explanation: "الحساب الدقيق للعائد يتطلب إدراج جميع التكاليف المباشرة وغير المباشرة للحملة." },
+          { q: "إذا بلغ العائد على الاستثمار (ROI) لحملة إعلانية 0% فهذا يعني أن:", options: ["الشركة خسرت كل رأس مالها", "الإيرادات المحققة ساوت التكاليف تماماً (نقطة التعادل)", "الحملة حققت أرباحاً مضاعفة", "الحملة لم تبدأ بعد"], answer: 1, explanation: "عندما يساوي العائد التكلفة يكون البسط (العائد - التكلفة) = صفر، أي تعادل بلا ربح أو خسارة." },
+          { q: "القانون الصحيح لحساب العائد على الاستثمار (ROI) هو:", options: ["(التكلفة ÷ العائد) × 100", "((العائد - التكلفة) ÷ التكلفة) × 100", "(العائد + التكلفة) × 100", "(المبيعات ÷ النقرات) × 100"], answer: 1, explanation: "يُحسب صافي الربح (العائد ناقص التكلفة) ثم يُقسم على التكلفة ويُضرب في 100." },
+          { q: "يُقيس مؤشر تكلفة الاستحواذ (CPA - Cost Per Acquisition):", options: ["تكلفة ظهور الإعلان ألف مرة", "متوسط ما تنفقه المنشأة للحصول على عميل جديد أو إتمام عملية بيع واحدة", "تكلفة تصميم الشعار", "عدد زوار الموقع"], answer: 1, explanation: "CPA = إجمالي تكلفة الحملة ÷ عدد العملاء الجدد أو التحويلات المكتسبة." },
+          { q: "تُستخدم أدوات تحليل المواقع مثل Google Analytics أساساً لقياس:", options: ["رضا الموظفين الداخليين", "سلوك الزوار داخل الموقع ومصادر الزيارات ومعدلات التحويل", "جودة خامات التصنيع", "رواتب المديرين"], answer: 1, explanation: "Google Analytics يوفر بيانات دقيقة عن مصادر الزيارات والصفحات الأكثر زيارة والتحويلات." },
+          { q: "تُسمى الاستراتيجية التي تدمج جميع القنوات الرقمية والتقليدية لتقديم تجربة موحدة ومتسقة للعميل:", options: ["التسويق أحادي القناة", "التسويق متعدد القنوات المتكامل (Omnichannel Marketing)", "التسويق العشوائي", "التسويق الداخلي فقط"], answer: 1, explanation: "Omnichannel يضمن اتساق الرسالة والتجربة سواء تفاعل العميل عبر الموقع أو التطبيق أو الفرع." },
+          { q: "المؤشر الذي يقيس نسبة الزوار الذين أتموا الإجراء المطلوب (شراء أو تسجيل) من إجمالي الزوار هو:", options: ["معدل الارتداد", "معدل التحويل (Conversion Rate)", "معدل الظهور", "معدل التسرب"], answer: 1, explanation: "معدل التحويل = (عدد التحويلات ÷ إجمالي الزوار) × 100." },
+          { q: "يُقصد باختبار A/B (A/B Testing) في التسويق الرقمي:", options: ["إغلاق الموقع للصيانة", "مقارنة نسختين مختلفتين من إعلان أو صفحة هبوط لمعرفة أيهما يحقق أداءً وتحويلاً أفضل", "اختبار سرعة الإنترنت", "حذف قاعدة بيانات العملاء"], answer: 1, explanation: "اختبار A/B يعتمد على البيانات لاختيار التصميم أو العنوان الأكثر فاعلية." },
+          { q: "إعادة استهداف الزوار الذين زاروا المتجر ولم يكملوا الشراء بإعلانات مخصصة تُسمى:", options: ["التسويق الفيروسي", "إعادة الاستهداف (Retargeting / Remarketing)", "التسويق الميداني", "التسويق الورقي"], answer: 1, explanation: "تعيد هذه التقنية تذكير المهتمين بالمنتجات التي شاهدوها لرفع معدل إتمام الشراء." },
+          { q: "تُعرف رحلة العميل الرقمية (Customer Journey) بأنها:", options: ["المسافة بين منزل العميل والشركة", "كافة نقاط التماس والتفاعل التي يمر بها العميل منذ الوعي بالعلامة حتى الشراء والولاء", "توصيل الشحنة فقط", "كتابة الفاتورة"], answer: 1, explanation: "فهم رحلة العميل يساعد على تحسين كل نقطة تفاعل وتقليل نقاط الاحتكاك." },
+          { q: "تُعد رسالة استرداد السلة المتروكة الآلية (Abandoned Cart Email) أداة فعالة لأنها:", options: ["تزيد من أسعار المنتجات", "تُذكّر العميل بمنتجاته وتسترد جزءاً كبيراً من المبيعات التي كادت تضيع", "تغلق حساب العميل", "تلغي خيارات الدفع"], answer: 1, explanation: "تساعد رسائل التذكير الآلية في استرداد نسبة ملموسة من السلات المتروكة." },
+          { q: "يمثل المحتوى التفاعلي مثل الاختبارات القصيرة والاستطلاعات والحاسبات الرقمية وسيلة لـ:", options: ["تطفيش الزوار", "زيادة مدة بقاء الزائر وتفاعله وجمع بيانات عن تفضيلاته", "إبطاء الخادم", "إخفاء المنتجات"], answer: 1, explanation: "المحتوى التفاعلي يشرك المستخدم ويرفع معدل التحويل." },
+          { q: "مفهوم «شخصية المشتري» (Buyer Persona) يشير إلى:", options: ["اسم مدير المبيعات", "نموذج شبه خيالي مبني على البيانات يمثل العميل المثالي المستهدف واهتماماته ومشكلاته", "صورة الموظف المثالي", "شعار الشركة"], answer: 1, explanation: "تحديد Buyer Persona يوجه الرسائل التسويقية بدقة نحو احتياجات الجمهور الحقيقي." },
+          { q: "تُعرف الاستراتيجية التي تقدم فيها المنشأة محتوى تعليمياً قيماً مجاناً لجذب العملاء طوعاً باسم:", options: ["التسويق الخارجي المزعج (Outbound)", "التسويق الجاذب (Inbound Marketing)", "التسويق الهاتفي العشوائي", "البيع الإجباري"], answer: 1, explanation: "Inbound Marketing يجذب العملاء من خلال القيمة والمحتوى المفيد بدلاً من مقاطعتهم." },
+          { q: "الفرق بين العائد على الاستثمار (ROI) والربح النقدي المطلق هو أن ROI:", options: ["مبلغ بالجنيه فقط", "نسبة مئوية تقيس كفاءة الإنفاق، فقد تفوق حملة صغيرة أخرى كبيرة في النسبة وتقل عنها في الربح المطلق", "لا علاقة له بالتكاليف", "يُقاس بعدد الموظفين"], answer: 1, explanation: "ROI نسبة مئوية تقارن العائد بالتكلفة، لذا قد تعطي حملة صغيرة نسبة أعلى بينما تعطي الكبيرة ربحاً نقدياً أكبر." },
+          { q: "يُعد الالتزام بقوانين حماية الخصوصية (مثل GDPR) وإتاحة زر إلغاء الاشتراك في البريد الإلكتروني:", options: ["مضيعة للوقت", "ضرورة قانونية وأخلاقية تبني الثقة وتحمي سمعة العلامة التجارية", "ممنوعاً في التسويق", "خاصاً بالشركات الحكومية فقط"], answer: 1, explanation: "احترام خصوصية العميل والحصول على موافقته الصريحة أساس التسويق الرقمي المستدام." },
+          { q: "يفوق التسويق الإلكتروني التسويق التقليدي في التكلفة ويقل عنه دقة في استهداف الجمهور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ التسويق الإلكتروني أقل تكلفة وأكثر دقة في الاستهداف." },
+          { q: "يأتي التسويق عبر البريد الإلكتروني في مقدمة القنوات الرقمية من حيث العائد على الاستثمار (ROI).", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يحقق أعلى عائد متوسط يصل إلى 42 دولاراً لكل دولار." },
+          { q: "يتسع قمع التسويق من أعلى إلى أسفل لأن عدد العملاء يزداد في كل مرحلة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يضيق القمع من أعلى إلى أسفل لتسرب جزء من الجمهور في كل مرحلة." },
+          { q: "أعلى القمع (TOFU) هو الموضع المناسب لعرض الخصومات وطلب الشراء المباشر من العميل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ أعلى القمع مخصص للوعي والتثقيف، أما الشراء المباشر ففي أسفل القمع (BOFU)." },
+          { q: "تُحتسب تكاليف التصميم والمحتوى وأجور العاملين إلى جانب ميزانية الإعلان عند حساب العائد على الاستثمار.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ لضمان دقة حساب الربحية الحقيقية للحملة." },
+          { q: "إذا بلغ العائد على الاستثمار صفراً فمعناه أن الشركة خسرت كل ما أنفقته على الحملة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ صفر يعني نقطة التعادل (الإيرادات تساوي التكاليف)." },
+          { q: "تقضي قاعدة 80/20 في التسويق بالمحتوى بتخصيص 80% من الجهد للإنشاء و20% للتوزيع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ العكس هو الصحيح: 20% للإنشاء و80% للتوزيع والترويج." },
+          { q: "يقصد بالقناة المملوكة (Owned Media) ما تملكه المنشأة فعلاً كموقعها وتطبيقها وقائمة بريدها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هي الأصول الرقمية الخاضعة لسيطرة المنشأة." },
+          { q: "يتكون المزيج التسويقي الرقمي من سبعة عناصر تبدأ كلها بحرف P في الإنجليزية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة: Product, Price, Place, Promotion, People, Process, Physical Evidence." },
+          { q: "التخصيص في الرسائل البريدية يقلل من معدل فتح الرسائل لدى العملاء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ التخصيص يرفع معدل الفتح بنسبة 26%." },
+          { q: "العائد على الاستثمار نسبة لا مبلغ، فقد تفوق حملة غيرها في النسبة وتقل عنها في الربح بالجنيه.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ لأن النسبة تقيس الكفاءة النسبية لرأس المال المستثمر." },
+          { q: "تُعد التقييمات الإيجابية للعملاء ومشاركاتهم التلقائية من القنوات المدفوعة (Paid Media).", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هي قنوات مكتسبة (Earned Media)." },
+          { q: "يقيس مؤشر معدل الارتداد (Bounce Rate) نسبة الزوار الذين يغادرون الموقع من الصفحة الأولى دون تفاعل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ ويعكس مدى ملاءمة الصفحة للزائر." },
+          { q: "يُقصد بصفحة الهبوط عرض كل منتجات المتجر وأقسامه في صفحة واحدة مزدحمة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ صفحة الهبوط تركز على هدف واحد محدد لزيادة التحويل." },
+          { q: "من متطلبات حماية الخصوصية إتاحة خيار إلغاء الاشتراك في الرسائل التسويقية للعميل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ وهو حق أساسي للمشترك." },
+          { q: "تتيح أدوات التحليل الرقمية قياس أداء الحملات لحظياً وتعديلها فوراً أثناء التشغيل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ المرونة والقياس الفوري من أهم مزايا التسويق الرقمي." },
+          { q: "قاعدة 70/20/10 تعني إنفاق 70% من الميزانية على القنوات التجريبية غير المضمونة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ 70% تُنفق على القنوات المستقرة والمثبتة النجاح، و10% فقط للتجريب." },
+          { q: "يمثل الدليل المادي (Physical Evidence) في المتاجر الإلكترونية شارات الأمان وتقييمات العملاء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يعوض غياب اللمس والمعاينة المادية." },
+          { q: "يساعد اختبار A/B في اتخاذ قرارات تسويقية مبنية على البيانات بدلاً من التخمين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يقارن أداء نسختين عملياً." },
+          { q: "لا يمكن قياس العائد على الاستثمار في الحملات التسويقية الرقمية بدقة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ القابلية العالية للقياس الدقيق أبرز سمات التسويق الرقمي." },
+          { q: "يُعد سطر الموضوع (Subject Line) العامل الأهم في تحديد قرار فتح البريد الإلكتروني.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يحدد نحو 47% من قرارات الفتح." },
+          { q: "تهدف استراتيجية التسويق الجاذب (Inbound) إلى مقاطعة العميل بإعلانات إجبارية متكررة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ التسويق الجاذب يقدم قيمة ومحتوى مفيداً يجذب العميل طوعاً." },
+          { q: "يقيس مؤشر تكلفة الاستحواذ (CPA) ما تنفقه المنشأة للحصول على عميل جديد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Cost Per Acquisition." },
+          { q: "تُستخدم تقنية إعادة الاستهداف (Retargeting) للوصول إلى أشخاص لم يزوروا الموقع مطلقاً.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تستهدف الزوار السابقين الذين تفاعلوا مع الموقع أو التطبيق." },
+          { q: "تساعد تحليلات Google Analytics في معرفة مصادر زيارات الموقع وسلوك المستخدمين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هي الأداة الأشهر لتحليل المواقع." },
+          { q: "التسويق متعدد القنوات المتكامل (Omnichannel) يضمن تجربة متسقة للعميل عبر كل نقاط التماس.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يربط الموقع والتطبيق والسوشيال والدعم." },
+          { q: "يُعد وسط القمع (MOFU) مرحلة مقارنة البدائل وتقييم الحلول من جانب العميل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هي مرحلة الاهتمام والتقييم." },
+          { q: "زيادة معدل الارتداد (Bounce Rate) في صفحة الهبوط تُعد مؤشراً إيجابياً يدل على نجاح الحملة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ ارتفاع الارتداد يعني خروج الزوار فوراً دون تفاعل أو تحويل." },
+          { q: "شخصية المشتري (Buyer Persona) تساعد في صياغة رسائل تسويقية مخصصة لاحتياجات الجمهور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تحدد سمات واهتمامات العميل المستهدف." },
+          { q: "التسويق بالمحتوى استثمار طويل الأمد يبني الثقة والسلطة المعرفية للعلامة التجارية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يستمر أثره في جذب الزوار لسنوات." }
+        ]
+      },
+      {
+        id: "ch3",
+        tag: "الفصل الثالث • 70 سؤالاً",
+        title: "بنك أسئلة الفصل الثالث: البيئة الإلكترونية والتسويق عبر وسائل التواصل الاجتماعي",
+        description: "يشمل 40 سؤال اختيار من متعدد و30 سؤال صواب وخطأ تغطي خصائص ومكونات البيئة الإلكترونية، السوشيال ميديا، قاعدة 5-3-2، والمؤثرين.",
+        certMinScore: 65,
+        questions: [
+          { q: "تتكون البيئة الإلكترونية للأعمال من عدة مكونات متكاملة تشمل:", options: ["البنية التحتية التقنية فقط", "البنية التحتية التقنية، الإطار القانوني والتنظيمي، السوق والمنافسين، والمستهلك الرقمي", "أجهزة الكمبيوتر والطابعات فقط", "المباني الإدارية والمخازن"], answer: 1, explanation: "البيئة الإلكترونية منظومة متكاملة تجمع التقنية والتشريعات والسوق وسلوك المستهلك." },
+          { q: "يُقصد بمكوّن «البنية التحتية التقنية» في البيئة الإلكترونية:", options: ["تشريعات حماية المستهلك", "الشبكات والخوادم السحابية وقواعد البيانات وأدوات الأمن السيبراني", "حملات المؤثرين", "تفضيلات المستهلكين"], answer: 1, explanation: "البنية التحتية التقنية هي الأساس التكنولوجي من خوادم وشبكات وقواعد بيانات وأمان." },
+          { q: "تندرج تشريعات حماية البيانات والخصوصية وحقوق المستهلك والتوقيع الإلكتروني تحت مكوّن:", options: ["البنية التحتية التقنية", "الإطار القانوني والتنظيمي", "التصميم الجرافيكي", "سلاسل الإمداد"], answer: 1, explanation: "الإطار القانوني والتنظيمي ينظم التعاملات ويحمي حقوق الأطراف في البيئة الرقمية." },
+          { q: "من أبرز خصائص البيئة الإلكترونية التي تفرض على الشركات تحديث خططها باستمرار لمواكبة الخوارزميات:", options: ["الجمود والثبات", "السرعة والديناميكية العالية", "التواصل أحادي الاتجاه", "محدودية النطاق"], answer: 1, explanation: "تتسم البيئة الإلكترونية بالتغير السريع في التقنيات والخوارزميات وسلوك المنافسين." },
+          { q: "الأثر المباشر للبيئة الإلكترونية على المستهلك من حيث تكلفة البحث والمقارنة بين الأسعار هو:", options: ["ارتفاع التكلفة وصعوبة المقارنة", "انخفاض تكلفة البحث والمقارنة بشكل كبير وزيادة قوته التفاوضية", "ثبات الأسعار في كل المتاجر", "اختفاء التقييمات"], answer: 1, explanation: "بضغطة زر يقارن المستهلك بين عشرات المتاجر ويطلع على تقييمات المشترين." },
+          { q: "أدى التوافر على مدار الساعة (24/7) في البيئة الإلكترونية إلى:", options: ["تقليل توقعات العملاء", "رفع توقعات العملاء لسرعة الاستجابة والحاجة لدعم مستمر وأتمتة", "إغلاق المواقع ليلاً", "إلغاء خدمة العملاء"], answer: 1, explanation: "يتوقع العميل الرقمي رداً سريعاً في أي وقت مما يتطلب أدوات دعم آلية." },
+          { q: "بلغ عدد مستخدمي وسائل التواصل الاجتماعي النشطين عالمياً في عام 2024 نحو:", options: ["1.5 مليار مستخدم", "3 مليار مستخدم", "5.04 مليار مستخدم (62.3% من سكان العالم)", "8 مليار مستخدم"], answer: 2, explanation: "وصل عدد المستخدمين النشطين عالمياً إلى 5.04 مليار مستخدم في 2024." },
+          { q: "تُعد المنطقة العربية من حيث معدلات استخدام وسائل التواصل الاجتماعي عالمياً:", options: ["من أقل المناطق استخداماً", "من أعلى مناطق العالم في معدلات الانتشار وساعات الاستخدام اليومي", "متوسطة الاستخدام", "لا تستخدم منصات الفيديو"], answer: 1, explanation: "تتصدر دول عربية مثل الإمارات والسعودية ومصر معدلات الانتشار والاستخدام اليومي عالمياً." },
+          { q: "علامة تجارية تريد بيع برنامج محاسبة وإدارة موارد لمديري الشركات (B2B)، أي المنصات الاجتماعية أنسب لها؟", options: ["تيك توك", "سناب شات", "لينكد إن (LinkedIn)", "بينتريست"], answer: 2, explanation: "لينكد إن هي المنصة المهنية الأولى لاستهداف أصحاب القرار والمديرين وقطاع B2B." },
+          { q: "علامة أزياء تستهدف الفتيات دون الخامسة والعشرين بمحتوى بصري قصير وعصري، أي المنصات أنسب لها؟", options: ["لينكد إن", "تيك توك وإنستجرام", "المنتديات النصية القديمة", "البريد الرسمي فقط"], answer: 1, explanation: "تيك توك وإنستجرام هما المنصتان الأكثر جذباً للشباب والمحتوى البصري السريع." },
+          { q: "أكثر أنواع محتوى إنستجرام فعالية في تحقيق التفاعل وفق الإحصاءات هو:", options: ["المنشورات النصية الطويلة", "مقاطع الريلز القصيرة (Reels)", "الروابط الخارجية", "الصور الثابتة القديمة"], answer: 1, explanation: "تحقق مقاطع Reels أعلى معدل تفاعل (نحو 95%) بفضل خوارزميات الانتشار." },
+          { q: "تقضي قاعدة المحتوى 5-3-2 في إدارة صفحات التواصل الاجتماعي بتوزيع كل 10 منشورات إلى:", options: ["5 ترويجية، 3 شخصية، 2 منقولة", "5 منتقاة من مصادر أخرى تهم الجمهور، 3 أصلية تعليمية من إنتاج المؤسسة، و2 شخصية إنسانية", "10 إعلانات بيع مباشر", "5 صور و5 روابط خارجية"], answer: 1, explanation: "قاعدة 5-3-2 توازن بين الفائدة والتثقيف والجانب الإنساني دون إزعاج المتابع بالبيع المباشر." },
+          { q: "الغرض الأساسي من المنشورين الشخصيين في قاعدة المحتوى 5-3-2 هو:", options: ["زيادة المبيعات المباشرة فوراً", "إضفاء الطابع الإنساني وبناء علاقة دافئة وثقة مع المتابعين", "تحسين سرعة الموقع", "خفض تكلفة الاستضافة"], answer: 1, explanation: "إظهار كواليس الفريق والجانب الإنساني يعزز الارتباط العاطفي بالعلامة." },
+          { q: "يُصنف المؤثر الذي يتراوح عدد متابعيه بين 1,000 و10,000 متابع ضمن فئة:", options: ["الميجا (Mega)", "الماكرو (Macro)", "النانو (Nano)", "المتوسط (Mid-tier)"], answer: 2, explanation: "مؤثرو النانو (1K–10K) يتمتعون بأعلى معدل تفاعل (7%–10%) وعلاقة وثيقة بجمهورهم." },
+          { q: "يُصنف المؤثر الذي يتراوح جمهوره بين 10,000 و100,000 متابع في فئة:", options: ["النانو (Nano)", "المايكرو (Micro)", "الميجا (Mega)", "المشاهير الدوليين"], answer: 1, explanation: "فئة المايكرو (10K–100K) تحقق توازناً ممتازاً بين التفاعل العالي (3%–7%) والتكلفة المعقولة." },
+          { q: "متجر صغير لمنتجات العناية الطبيعية ميزانيته محدودة ويستهدف أعلى تفاعل وثقة، أي فئات المؤثرين يختار؟", options: ["الميجا (أكثر من مليون متابع)", "النانو والمايكرو (من ألف إلى 100 ألف متابع)", "المشاهير من خارج المجال", "لا يختار أي مؤثر"], answer: 1, explanation: "النانو والمايكرو أقل تكلفة وأعلى تفاعلاً ومصداقية لدى جمهور متخصص." },
+          { q: "العلاقة بين حجم جمهور المؤثر ومعدل التفاعل لديه في المعتاد هي علاقة:", options: ["طردية (كلما زاد المتابعون زاد معدل التفاعل)", "عكسية (كلما اتسع جمهور المؤثر انخفض معدل التفاعل النسبي لديه)", "ثابتة لا تتغير", "لا توجد علاقة"], answer: 1, explanation: "المؤثرون الصغار يحققون نسب تفاعل مرتفعة لقربهم من المتابعين، بينما تنخفض النسبة لدى المشاهير." },
+          { q: "أهم معيار يجب فحصه عند اختيار المؤثر للتأكد من عدم وجود متابعين وهميين هو:", options: ["لون صورة البروفايل", "معدل التفاعل الحقيقي والملاءمة (Relevance) مع مجال العلامة", "عدد المنشورات فقط", "تاريخ إنشاء الحساب"], answer: 1, explanation: "الملاءمة وجودة التفاعل الحقيقي أهم بكثير من مجرد ضخامة رقم المتابعين." },
+          { q: "تُعرف عملية رصد وتحليل ما يُقال عن العلامة التجارية والمنافسين عبر منصات التواصل باسم:", options: ["الاستماع الاجتماعي (Social Listening)", "البث التلفزيوني", "التشفير المتماثل", "إدارة المخازن"], answer: 0, explanation: "Social Listening يوفر رؤى فورية حول آراء العملاء ويساعد في إدارة الأزمات مبكراً." },
+          { q: "يتوقع نحو 79% من المستهلكين على وسائل التواصل الاجتماعي الحصول على رد من العلامة التجارية خلال:", options: ["أسبوع واحد", "شهر كامل", "24 ساعة أو أقل", "سنة"], answer: 2, explanation: "السرعة في الرد على استفسارات وشكاوى السوشيال ميديا عنصر حاسم في بناء الولاء." },
+          { q: "المؤشر الذي يقيس نسبة ذكر العلامة التجارية في المحادثات الرقمية مقارنة بالمنافسين هو:", options: ["معدل الارتداد", "حصة الصوت (Share of Voice - SOV)", "تكلفة النقرة", "معدل التحويل"], answer: 1, explanation: "SOV يقيس حضور العلامة وصداها الرقمي مقابل المنافسين في السوق." },
+          { q: "صفحة عدد متابعيها 10,000 ونال أحد منشوراتها 300 إعجاب و150 تعليقاً و50 مشاركة، فما معدل التفاعل؟", options: ["3%", "5%", "50%", "0.5%"], answer: 1, explanation: "إجمالي التفاعلات = 300 + 150 + 50 = 500. معدل التفاعل = (500 ÷ 10,000) × 100 = 5%." },
+          { q: "يُقصد بالشق العضوي (Organic) في التسويق عبر وسائل التواصل الاجتماعي:", options: ["الإعلانات الممولة المدفوعة", "المحتوى والتفاعل المجاني الطبيعي دون دفع مقابل مادي للمنصة", "شراء متابعين وهميين", "إغلاق التعليقات"], answer: 1, explanation: "الشق العضوي يبني الثقة والمجتمع على المدى الطويل بدون إنفاق إعلاني مباشر." },
+          { q: "الفرق الجوهري بين التسويق عبر محركات البحث والتسويق عبر وسائل التواصل الاجتماعي هو أن:", options: ["الأول يلتقط طلباً قائماً يبحث عنه المستخدم، بينما الثاني يوقظ طلباً كامناً بناءً على الاهتمامات", "كلاهما يعتمد على البحث النصي فقط", "السوشيال ميديا مجانية دائماً", "محركات البحث لا تعرض إعلانات"], answer: 0, explanation: "في محركات البحث يبحث العميل بنية واضحة، أما في السوشيال ميديا فيكتشف المنتج أثناء التصفح." },
+          { q: "تُعد التفاعلية ثنائية الاتجاه في البيئة الإلكترونية سلاحاً ذا حدين لأنها:", options: ["تمنع العملاء من التعليق", "تبني الولاء عند حسن الإدارة، لكنها قد تضخّم الأزمات والشكاوى بسرعة إن أُسيئت إدارتها", "تقلل سرعة الإنترنت", "تزيد تكلفة الطباعة"], answer: 1, explanation: "انتشار الشكاوى السلبية لحظياً يتطلب خطة احترافية لإدارة الأزمات الرقمية." },
+          { q: "يُقصد بالتجارة الاجتماعية (Social Commerce):", options: ["إتمام عملية استعراض المنتج والشراء والدفع داخل منصة التواصل الاجتماعي مباشرة دون مغادرتها", "البيع في الجمعيات الخيرية", "نشر أخبار السياسة", "إرسال رسائل نصية"], answer: 0, explanation: "توفر منصات مثل Instagram Shop و TikTok Shop تجربة شراء متكاملة داخل التطبيق." },
+          { q: "مؤشر صافي نقاط الترويج (NPS) يُحسب من خلال:", options: ["نسبة المروجين (%) ناقص نسبة المنتقدين (%)", "عدد الإعجابات ÷ عدد المتابعين", "إجمالي المبيعات ÷ التكلفة", "عدد الزوار الجدد"], answer: 0, explanation: "NPS = % Promoters - % Detractors، ويقيس ولاء العملاء واستعدادهم لترشيح العلامة." },
+          { q: "تتميز منصة YouTube عن منصات الفيديو القصير بأنها الأنسب لـ:", options: ["المحتوى التعليمي والمراجعات التفصيلية والفيديو الطويل ذي العمر الطويل في البحث", "الرسائل النصية الفورية فقط", "التوظيف المهني فقط", "الصور الصامتة"], answer: 0, explanation: "يعمل يوتيوب كمحرك بحث ثاني للفيديو وتستمر فيديوهاته في جلب المشاهدات لسنوات." },
+          { q: "تُعد البيانات في البيئة الإلكترونية بالنسبة للشركات:", options: ["عبئاً لا فائدة منه", "أصلاً استراتيجياً لتخصيص العروض والتسعير الذكي وتحسين القرارات", "سرّاً لا يُستخدم", "بديلاً عن المنتجات"], answer: 1, explanation: "تحليل بيانات السلوك والتفضيلات يمنح الشركة ميزة تنافسية قوية." },
+          { q: "من تحديات التوسع العالمي في البيئة الإلكترونية رغم زوال الحدود الجغرافية:", options: ["تعدد التشريعات والضرائب واللغات والثقافات وتكاليف الشحن الدولي", "عدم وجود مستخدمين خارج الدولة", "توقف الإنترنت ليلاً", "تشابه جميع الثقافات"], answer: 0, explanation: "العالمية تتطلب توطين المحتوى والامتثال للقوانين المحلية لكل دولة." },
+          { q: "تُعرف عملية تكييف المحتوى واللغة والعملة وطرق الدفع لتناسب ثقافة سوق محلي معين باسم:", options: ["العولمة المطلقة", "التوطين (Localization)", "التشفير", "الأرشفة"], answer: 1, explanation: "Localization يرفع معدل التحويل والثقة في الأسواق الإقليمية المختلفة." },
+          { q: "يُشير مصطلح المحتوى الذي ينتجه المستخدمون (UGC - User-Generated Content) إلى:", options: ["الإعلانات التي تصممها الوكالات الكبرى", "الصور والفيديوهات والتقييمات التي ينشئها العملاء الحقيقيون تلقائياً عن تجربتهم مع المنتج", "بيانات الشركة المالية", "الكود البرمجي للموقع"], answer: 1, explanation: "محتوى UGC يتمتع بمصداقية عالية جداً لدى المستهلكين الجدد." },
+          { q: "أفضل توقيت للنشر على منصات التواصل الاجتماعي يتم تحديده بدقة عبر:", options: ["التخمين العشوائي", "تحليلات المنصة (Insights) لمعرفة أوقات ذروة تواجد الجمهور المستهدف", "النشر في منتصف الليل دائماً", "النشر مرة واحدة في السنة"], answer: 1, explanation: "لوحات التحليل توضح الأيام والساعات التي يكون فيها متابعو الصفحة أكثر نشاطاً." },
+          { q: "يُقصد بمعدل الوصول (Reach) في تحليلات السوشيال ميديا:", options: ["إجمالي مرات ظهور المنشور شاملاً التكرار", "عدد المستخدمين الفريدين (الأشخاص المختلفين) الذين شاهدوا المحتوى مرة واحدة على الأقل", "عدد المبيعات النقدية", "عدد الموظفين"], answer: 1, explanation: "Reach يقيس عدد الأفراد الفريدين، بينما Impressions يقيس إجمالي مرات العرض." },
+          { q: "تُساعد منهجيات الإدارة الرشيقة (Agile) الشركات في البيئة الإلكترونية على:", options: ["تجميد الخطط لخمس سنوات", "سرعة التكيف مع تغيرات السوق والخوارزميات وإطلاق التحسينات بشكل متكرر", "إلغاء العمل الجماعي", "زيادة البيروقراطية"], answer: 1, explanation: "السرعة والديناميكية في البيئة الرقمية تتطلب مرونة عالية وتجريباً مستمراً." },
+          { q: "عند تعرض العلامة التجارية لأزمة أو موجة انتقادات على السوشيال ميديا، فإن التصرف الاحترافي هو:", options: ["حذف جميع التعليقات وإغلاق الصفحة", "الاستجابة السريعة والشفافة وتقديم الاعتذار والحل العملي دون انفعال", "مهاجمة العملاء", "تجاهل الأمر لأشهر"], answer: 1, explanation: "الشفافية وسرعة الاحتواء تحولان الأزمة إلى فرصة لإثبات احترام العميل." },
+          { q: "يُعد الاعتماد على المراجعات وتقييمات المشترين السابقين من أبرز سمات:", options: ["المستهلك التقليدي قبل ظهور الإنترنت", "المستهلك الرقمي الحديث قبل اتخاذ قرار الشراء", "المصانع الثقيلة فقط", "الحكومات"], answer: 1, explanation: "يعتمد أكثر من 74% من المستهلكين على السوشيال ميديا والتقييمات في قرارات الشراء." },
+          { q: "الهدف من استخدام الوسوم (Hashtags) بشكل مدروس في منصات التواصل هو:", options: ["تشويه شكل المنشور", "تصنيف المحتوى وتسهيل اكتشافه من قِبل جمهور مهتم بنفس الموضوع", "إخفاء المنشور عن المتابعين", "زيادة حجم الملف"], answer: 1, explanation: "الهاشتاجات ذات الصلة توسع الوصول العضوي للفئات المهتمة." },
+          { q: "تُشير الإشارات الاجتماعية (Social Signals) مثل المشاركات والتفاعل القوي إلى:", options: ["تأثير غير مباشر إيجابي يعزز حضور العلامة ويزيد الزيارات للموقع ويدعم SEO", "تراجع ترتيب الموقع", "إغلاق الحساب", "انخفاض المبيعات"], answer: 0, explanation: "النشاط الاجتماعي القوي يجلب زيارات وروابط طبيعية تعزز سلطة الموقع." },
+          { q: "لتحقيق أقصى استفادة من التسويق عبر السوشيال ميديا يجب الجمع بين:", options: ["المحتوى العضوي (لبناء الثقة والمجتمع) والإعلانات المدفوعة (للوصول السريع والمبيعات)", "الإعلانات فقط دون أي محتوى", "حذف الحسابات", "التكرار الممل لنفس المنشور"], answer: 0, explanation: "التكامل بين العضوي والمدفوع يضمن الاستدامة والنمو السريع معاً." },
+          { q: "تقتصر مكونات البيئة الإلكترونية على البنية التحتية التقنية وحدها دون أي اعتبارات قانونية أو سوقية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تشمل أيضاً الإطار القانوني والسوق والمنافسين والمستهلك الرقمي." },
+          { q: "تتسم البيئة الإلكترونية بالاستقرار النسبي، فلا تتغير إلا على نحو بطيء جداً.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تتسم بالسرعة والديناميكية العالية." },
+          { q: "تُعد المنطقة العربية من أعلى مناطق العالم في معدلات استخدام وسائل التواصل الاجتماعي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تسجل الدول العربية أعلى نسب انتشار وساعات استخدام يومي." },
+          { q: "تقضي قاعدة المحتوى 5-3-2 بأن يكون الجانب الأكبر من المنشورات ترويجياً مباشراً للمنتجات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ 5 منتقاة، 3 تعليمية أصلية، و2 شخصية إنسانية." },
+          { q: "كلما اتسع جمهور المؤثر انخفض معدل التفاعل النسبي لديه في المعتاد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ مؤثرو النانو والمايكرو يحققون أعلى نسب تفاعل." },
+          { q: "الغرض من الشق العضوي في التسويق عبر وسائل التواصل هو تحقيق البيع الفوري لا بناء الثقة والمجتمع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الشق العضوي يبني الثقة والمجتمع والولاء على المدى الطويل." },
+          { q: "تُعد منصة LinkedIn الأنسب للتسويق بين الشركات (B2B) واستهداف المهنيين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هي الشبكة المهنية الأولى عالمياً." },
+          { q: "خفضت البيئة الإلكترونية تكلفة البحث والمقارنة على المستهلك وزادت من قوته التفاوضية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ أصبح الوصول للمعلومات والبدائل فورياً ومجانياً." },
+          { q: "يُقصد بالاستماع الاجتماعي (Social Listening) تجاهل آراء العملاء وعدم الرد على تعليقاتهم.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يعني رصد وتحليل ما يُقال عن العلامة والسوق لاتخاذ قرارات ذكية." },
+          { q: "تحقق مقاطع الفيديو القصيرة (Reels) أعلى معدلات تفاعل على منصة إنستجرام.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تتصدر قائمة أنواع المحتوى من حيث التفاعل." },
+          { q: "تُعد تشريعات حماية الخصوصية والبيانات جزءاً من الإطار القانوني والتنظيمي للبيئة الإلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تنظم حماية المستهلك والبيانات." },
+          { q: "يؤدي سوء إدارة التفاعل والتعليقات السلبية في البيئة الإلكترونية إلى تضخيم الأزمات بسرعة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ سرعة الانتشار تجعل إدارة الأزمات ضرورة حتمية." },
+          { q: "يُصنف المؤثر الذي يمتلك أكثر من مليون متابع ضمن فئة النانو (Nano).", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ أكثر من مليون متابع يُصنف ميجا (Mega)." },
+          { q: "محتوى المستخدمين (UGC) يتميز بمصداقية مرتفعة وتأثير قوي في قرارات الشراء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ المستهلك يثق بتجارب المشترين الحقيقيين." },
+          { q: "التوطين (Localization) يعني استخدام نفس اللغة والعملة في كل دول العالم دون أي تعديل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ التوطين هو تكييف التجربة لتناسب ثقافة ولغة وعملة كل سوق." },
+          { q: "يقيس مؤشر الوصول (Reach) عدد المستخدمين الفريدين الذين شاهدوا المنشور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ بخلاف Impressions الذي يحسب التكرار." },
+          { q: "البيئة الإلكترونية تفرض على الشركات التوافر على مدار الساعة (24/7) لخدمة العملاء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ التسوق الرقمي لا يتوقف ليلاً أو نهاراً." },
+          { q: "يتوقع غالبية المستهلكين على السوشيال ميديا رداً من العلامة التجارية خلال 24 ساعة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ نحو 79% يتوقعون رداً سريعاً خلال يوم واحد." },
+          { q: "التسويق عبر السوشيال ميديا يلتقط طلباً قائماً يبحث عنه العميل في شريط البحث فقط.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ السوشيال ميديا توقظ طلباً كامناً بناءً على الاهتمامات والسلوك." },
+          { q: "تُعد البيانات أصل استراتيجي للشركات في البيئة الإلكترونية لتحسين التسعير والاستهداف.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ اتخاذ القرار المبني على البيانات أساس التفوق الرقمي." },
+          { q: "تخلو البيئة الإلكترونية من أي تحديات تتعلق بالخصوصية أو أمن البيانات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ مخاوف الخصوصية وأمن البيانات من أبرز التحديات." },
+          { q: "حصة الصوت (SOV) تقيس نسبة ذكر العلامة التجارية مقارنة بالمنافسين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Share of Voice." },
+          { q: "مؤثرو المايكرو (10K–100K) يناسبون استهداف فئات متخصصة (Niche) بتكلفة معقولة وتفاعل جيد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يجمعون بين التخصص والمصداقية." },
+          { q: "البيئة التقليدية تتميز بالتواصل ثنائي الاتجاه والقياس الفوري الدقيق.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هذه خصائص البيئة الإلكترونية لا التقليدية." },
+          { q: "التجارة الاجتماعية تتيح للعميل إتمام الشراء دون مغادرة منصة التواصل الاجتماعي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تختصر خطوات الشراء وترفع التحويل." },
+          { q: "يُحسب معدل التفاعل بقسمة إجمالي التفاعلات على عدد المتابعين ثم الضرب في 100.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ (إعجابات + تعليقات + مشاركات) ÷ المتابعين × 100." },
+          { q: "المنشورات الخمسة المنتقاة (Curated) في قاعدة 5-3-2 هي محتوى من مصادر موثوقة تهم الجمهور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تثري الصفحة وتقدم قيمة متنوعة للمتابعين." },
+          { q: "منهجية الإدارة الرشيقة (Agile) تعيق قدرة الشركة على مواكبة التغيرات الرقمية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ Agile تعزز المرونة وسرعة الاستجابة للتغيرات." },
+          { q: "أدى ظهور المتاجر الإلكترونية العالمية إلى زيادة حدة المنافسة أمام الشركات المحلية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ أصبح المنافسون من مختلف قارات العالم." },
+          { q: "تُعد المنصات الاجتماعية مجرد وسيلة بث أحادية الاتجاه لا تسمح بحوار الجمهور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ جوهرها الحوار التفاعلي وبناء المجتمعات." }
+        ]
+      },
+      {
+        id: "ch4",
+        tag: "الفصل الرابع • 71 سؤالاً",
+        title: "بنك أسئلة الفصل الرابع: تطور الإنترنت وتحسين محركات البحث والإعلانات الرقمية",
+        description: "يشمل 41 سؤال اختيار من متعدد و30 سؤال صواب وخطأ تغطي تطور الويب، أساسيات SEO، الكلمات المفتاحية، وإعلانات Google Ads.",
+        certMinScore: 66,
+        questions: [
+          { q: "يُجري المستخدمون على محرك البحث Google وحده يومياً نحو:", options: ["500 مليون عملية بحث", "2 مليار عملية بحث", "8.5 مليار عملية بحث", "50 مليار عملية بحث"], answer: 2, explanation: "يُعد البحث بوابة العالم الرقمي بواقع 8.5 مليار عملية بحث يومياً على جوجل." },
+          { q: "تبدأ نحو كم بالمئة من التجارب الرقمية على الإنترنت بمحرك بحث؟", options: ["15%", "35%", "68%", "99%"], answer: 2, explanation: "68% من التجارب الرقمية تبدأ بمحرك بحث، و53% من زيارات المواقع تأتي من البحث العضوي." },
+          { q: "تُعرف المرحلة الأولى من الويب (Web 1.0) بأنها:", options: ["الويب الساكن للقراءة فقط (Read-Only) دون تفاعل من الزائر", "ويب التواصل الاجتماعي والمحتوى التفاعلي", "الويب الدلالي والذكاء الاصطناعي", "الويب الصوتي"], answer: 0, explanation: "Web 1.0 كان يتكون من صفحات ثابتة تعرض المعلومات للقراءة فقط." },
+          { q: "المرحلة التي ميّزها ظهور المحتوى الذي ينتجه المستخدمون (UGC) ومنصات التواصل والمدونات هي:", options: ["Web 1.0", "الويب التفاعلي (Web 2.0)", "الإنترنت المبكر قبل 1995", "EDI"], answer: 1, explanation: "Web 2.0 نقل الإنترنت من القراءة فقط إلى المشاركة والتفاعل." },
+          { q: "يركز الجيل الثالث من الويب (Web 3.0) على:", options: ["الصفحات النصية الثابتة", "الويب الدلالي والذكاء الاصطناعي واللامركزية وتخصيص التجربة", "إلغاء محركات البحث", "الطباعة الورقية"], answer: 1, explanation: "Web 3.0 يعتمد على فهم السياق بالذكاء الاصطناعي والتقنيات اللامركزية." },
+          { q: "يُقصد بتحسين محركات البحث (SEO - Search Engine Optimization):", options: ["دفع المال لجوجل للظهور في أول نتيجة فوراً", "تحسين الموقع تقنياً ومحتوىً وروابط لرفع ترتيبه في النتائج المجانية (العضوية) لمحركات البحث", "إغلاق الموقع أمام عناكب البحث", "حذف الكلمات المفتاحية"], answer: 1, explanation: "SEO يستهدف النتائج العضوية المجانية ويبني أصلاً مستداماً للموقع." },
+          { q: "العمليات الثلاث الأساسية التي تقوم بها محركات البحث بالترتيب هي:", options: ["البيع، الشحن، التحصيل", "الزحف (Crawling)، الفهرسة (Indexing)، والترتيب (Ranking)", "التصميم، البرمجة، الاستضافة", "التشفير، الحذف، الحظر"], answer: 1, explanation: "تزحف العناكب لاكتشاف الصفحات، ثم تفهرسها في قاعدة البيانات، ثم ترتبها عند البحث." },
+          { q: "تعتمد محركات البحث مثل Google منذ عام 2019 على:", options: ["نسخة سطح المكتب أولاً", "الفهرسة المعتمدة على الجوال أولاً (Mobile-First Indexing)", "النسخة المطبوعة", "المواقع غير الآمنة"], answer: 1, explanation: "بسبب هيمنة التصفح عبر الهواتف الذكية، تفهرس جوجل نسخة الجوال كأساس للترتيب." },
+          { q: "يُقصد بالتحسين التقني لمحركات البحث (Technical SEO):", options: ["كتابة المقالات فقط", "تحسين سرعة الموقع، التوافق مع الجوال، شهادة SSL، وبنية الروابط وخريطة الموقع Sitemap", "نشر منشورات على فيسبوك", "تصميم الإعلانات الممولة"], answer: 1, explanation: "التحسين التقني يسهل على عناكب البحث الزحف والفهرسة ويحسن تجربة الزائر." },
+          { q: "يُشير مصطلح On-Page SEO إلى:", options: ["بناء الروابط من مواقع خارجية", "تحسين العناصر داخل صفحات الموقع نفسها مثل العناوين (Title/H1) والمحتوى والكلمات المفتاحية والوصف التعريفي", "الإعلانات المدفوعة", "إدارة حسابات السوشيال ميديا"], answer: 1, explanation: "On-Page SEO يركز على جودة المحتوى وتنسيقه الداخلي." },
+          { q: "يُقصد بتحسين محركات البحث الخارجي (Off-Page SEO):", options: ["تعديل ألوان الأزرار", "بناء الروابط الخلفية الموثوقة (Backlinks) وتعزيز سمعة وسلطة الموقع خارجياً", "تسريع الخادم", "حذف الصور"], answer: 1, explanation: "الروابط الخلفية من مواقع موثوقة تُعد بمثابة تصويت بالثقة يرفع سلطة الموقع (Domain Authority)." },
+          { q: "تتميز الكلمات المفتاحية الطويلة (Long-Tail Keywords) بأن:", options: ["حجم البحث عليها مرتفع جداً ومنافسها شرسة وتحويلها منخفض", "حجم البحث الفردي عليها أقل، لكن منافستها أضعف ومعدل تحويلها مرتفع جداً لأن نية الباحث محددة", "تتكون من حرف واحد فقط", "لا يستخدمها المتسوقون"], answer: 1, explanation: "مثل «شراء حذاء رياضي طبي مقاس 42 في القاهرة»؛ الباحث هنا جاهز للشراء." },
+          { q: "يُستخدم تحسين البحث المحلي (Local SEO) بشكل أساسي لـ:", options: ["المتاجر والخدمات التي تستهدف عملاء في نطاق جغرافي محدد عبر ملف Google Business Profile", "الشركات الفضائية فقط", "إخفاء عنوان المتجر", "البيع بالجملة خارج القارة"], answer: 0, explanation: "يساعد Local SEO النشاطات المحلية على الظهور في خرائط جوجل ونتائج البحث القريبة." },
+          { q: "الفرق الجوهري بين SEO والإعلانات المدفوعة (SEM / PPC) هو أن:", options: ["SEO نتائجه مجانية ومستدامة وتحتاج وقتاً، بينما PPC مدفوعة وفورية وتتوقف فور إيقاف الإنفاق", "PPC مجاني وSEO مدفوع", "كلاهما يتوقف أثره فور إيقاف الميزانية", "SEO أسرع من PPC في الظهور"], answer: 0, explanation: "الإعلانات تشتري الظهور الفوري، بينما يبني SEO حضوراً طويل الأمد." },
+          { q: "الترتيب الهرمي الصحيح لهيكل حساب إعلانات Google Ads من الأعلى إلى الأدنى هو:", options: ["الإعلان ← الحملة ← الحساب", "الحساب (Account) ← الحملة (Campaign) ← المجموعة الإعلانية (Ad Group) ← الإعلان والكلمات المفتاحية", "الكلمة المفتاحية ← الحساب ← الحملة", "المجموعة الإعلانية ← الحساب ← الإعلان"], answer: 1, explanation: "يضم الحساب حملات (تحدد الميزانية والموقع)، وتضم كل حملة مجموعات إعلانية متجانسة." },
+          { q: "المعادلة التي يحدد بها محرك البحث Google ترتيب ظهور الإعلان (Ad Rank) في المزاد هي:", options: ["قيمة العرض المالي (Bid) وحدها", "قيمة العرض المالي (Bid) × نقاط الجودة (Quality Score)", "حجم ميزانية الشركة السنوية", "أقدمية الموقع فقط"], answer: 1, explanation: "Ad Rank = Max CPC Bid × Quality Score، مما يكافئ الإعلانات عالية الجودة بتكلفة أقل." },
+          { q: "تُمنح نقاط الجودة (Quality Score) في إعلانات Google على مقياس من:", options: ["1 إلى 5", "1 إلى 10", "1 إلى 100", "صفر إلى 2"], answer: 1, explanation: "تقييم Quality Score من 1 إلى 10 ويعتمد على نسبة النقر المتوقعة وملاءمة الإعلان وتجربة صفحة الهبوط." },
+          { q: "معلن (أ) قدم عرضاً 4 دولارات ونقاط جودته 2، ومعلن (ب) قدم عرضاً دولارين ونقاط جودته 5، أي الإعلانين يظهر أولاً؟", options: ["المعلن (أ) لأنه يدفع ضعف المبلغ", "المعلن (ب) لأن ترتيب إعلانه 10 (2×5) مقابل 8 للمعلن (أ) (4×2)", "يظهران في نفس المرتبة", "يُحذف الإعلانان"], answer: 1, explanation: "ترتيب (ب) = 2 × 5 = 10، وترتيب (أ) = 4 × 2 = 8؛ لذا يتفوق (ب) رغم دفعه سعراً أقل." },
+          { q: "نموذج التسعير الإعلاني PPC (Pay-Per-Click) يعني أن المعلن يدفع:", options: ["مقابل كل ألف ظهور للإعلان", "فقط عندما ينقر المستخدم فعلياً على الإعلان", "مبلغاً ثابتاً شهرياً بغض النظر عن النتائج", "مقابل تصميم الشعار"], answer: 1, explanation: "الدفع مقابل النقرة يضمن عدم الدفع إلا عند تفاعل المهتمين وزيارة الموقع." },
+          { q: "نموذج التسعير CPM (Cost Per Mille) يُستخدم غالباً في حملات الوعي ويعني التكلفة لكل:", options: ["نقرة واحدة", "ألف ظهور (1,000 Impressions) للإعلان", "مليون عملية بيع", "عميل جديد"], answer: 1, explanation: "Mille تعني ألف باللاتينية، ويُستخدم CPM في إعلانات العرض والفيديو لنشر الوعي." },
+          { q: "وسم العنوان الرئيسي للصفحة (Title Tag) والوصف التعريفي (Meta Description) يؤثران مباشرة في:", options: ["سرعة شحن البضائع", "فهم محرك البحث لموضوع الصفحة ونسبة النقر (CTR) من نتائج البحث", "حجم ذاكرة الهاتف", "سعر صرف العملات"], answer: 1, explanation: "العنوان والوصف الجذابان يرفعان نسبة النقر على النتيجة في صفحة البحث." },
+          { q: "ملف robots.txt في الموقع الإلكتروني يُستخدم لـ:", options: ["تشفير كلمات المرور", "توجيه عناكب محركات البحث حول الصفحات المسموح أو الممنوع الزحف إليها", "عرض صور المنتجات", "إرسال فواتير العملاء"], answer: 1, explanation: "ينظم robots.txt حركة الزحف لمنع فهرسة الصفحات الخاصة أو المكررة." },
+          { q: "خريطة الموقع بصيغة XML (XML Sitemap) تساعد محركات البحث على:", options: ["تصميم واجهة المستخدم", "اكتشاف جميع صفحات الموقع المهمة وفهرستها بسرعة وكفاءة", "إغلاق الموقع", "حذف الروابط"], answer: 1, explanation: "تعمل XML Sitemap كدليل شامل لعناكب البحث." },
+          { q: "مؤشرات Google Core Web Vitals تقيس جودة تجربة المستخدم من حيث:", options: ["عدد الموظفين", "سرعة التحميل (LCP)، سرعة الاستجابة للتفاعل (INP)، والاستقرار البصري للصفحة (CLS)", "ألوان الشعار", "عدد الفروع"], answer: 1, explanation: "تعد Core Web Vitals عامل ترتيب أساسي في خوارزميات جوجل." },
+          { q: "يُقصد بالكلمات المفتاحية السلبية (Negative Keywords) في حملات Google Ads:", options: ["كلمات تسيء للمنافسين", "كلمات يمنع المعلن ظهور إعلانه عند البحث عنها لتجنب النقرات غير المهتمة وتوفير الميزانية", "كلمات ذات بحث مرتفع", "أخطاء إملائية مقصودة"], answer: 1, explanation: "مثل استبعاد كلمة «مجاني» أو «وظائف» إذا كنت تبيع منتجاً مدفوعاً." },
+          { q: "تُستخدم النص البديل للصور (Alt Text) في تحسين محركات البحث من أجل:", options: ["زيادة حجم الصورة", "مساعدة محركات البحث والمكفوفين على فهم محتوى الصورة وتحسين الظهور في بحث الصور", "إخفاء الصورة", "تغيير ألوان الموقع"], answer: 1, explanation: "عناكب البحث لا ترى الصور بل تقرأ النص البديل (Alt Text)." },
+          { q: "تُعد ممارسة حشو الكلمات المفتاحية (Keyword Stuffing) بشكل مصطنع ومكرر:", options: ["أفضل ممارسة لرفع الترتيب", "ممارسة مخالفة (Black Hat SEO) تؤدي إلى معاقبة الموقع وخفض ترتيبه", "ضرورية في كل سطر", "مطلوبة من جوجل"], answer: 1, explanation: "تعتمد الخوارزميات الحديثة على جودة المحتوى وفهم السياق وتعاقب الحشو المصطنع." },
+          { q: "أداة Google Search Console المجانية تُستخدم لمراقبة:", options: ["مبيعات المتاجر التقليدية", "أداء الموقع في نتائج بحث جوجل وحالة الفهرسة والأخطاء التقنية والكلمات التي يظهر بها الموقع", "رواتب المبرمجين", "حسابات البنوك"], answer: 1, explanation: "هي أداة أساسية لكل مدير موقع لمتابعة صحة ظهوره في محرك البحث." },
+          { q: "يُقصد بالروابط الداخلية (Internal Links) داخل الموقع:", options: ["روابط من مواقع خارجية", "ربط صفحات ومقالات الموقع ببعضها لتسهيل تنقل الزائر وتوزيع سلطة الصفحات", "روابط البريد الإلكتروني", "روابط تحميل البرامج"], answer: 1, explanation: "الروابط الداخلية تقوي بنية الموقع وتساعد محركات البحث على فهم أهمية الصفحات." },
+          { q: "أدى دمج الذكاء الاصطناعي التوليدي في محركات البحث (مثل AI Overviews) إلى:", options: ["توقف الناس عن البحث", "تقديم إجابات ملخصة مباشرة في أعلى النتائج مما يزيد أهمية المحتوى العميق الموثوق", "إلغاء المواقع الإلكترونية", "العودة للويب الساكن"], answer: 1, explanation: "المحتوى الخبير والموثوق (E-E-A-T) أصبح أكثر أهمية للاستشهاد به في نتائج الذكاء الاصطناعي." },
+          { q: "يرمز اختصار E-E-A-T في معايير تقييم جودة المحتوى لدى Google إلى:", options: ["السرعة والسعر والتصميم", "الخبرة العملية (Experience)، الخبرة العلمية (Expertise)، الموثوقية/السلطة (Authoritativeness)، والجدارة بالثقة (Trustworthiness)", "التشفير والحماية", "الإعلانات والترويج"], answer: 1, explanation: "تُقيّم جوجل مصداقية المحتوى ومؤلفه وفق معايير E-E-A-T." },
+          { q: "إعلانات الشبكة الإعلانية (Google Display Network - GDN) تظهر على شكل:", options: ["نتائج نصية في البحث فقط", "لافتات وصور وفيديوهات عبر ملايين المواقع والتطبيقات الشريكة ويوتيوب", "رسائل ورقية", "مكالمات صوتية"], answer: 1, explanation: "شبكة العرض ممتازة لبناء الوعي وإعادة الاستهداف البصري." },
+          { q: "عندما يبحث مستخدم عن «أفضل مطعم مشويات قريب مني»، فإن نية البحث (Search Intent) هنا هي:", options: ["نية معلوماتية بحتة", "نية محلية وتجارية قريبة من اتخاذ قرار الشراء/الزيارة", "نية أكاديمية", "نية برمجية"], answer: 1, explanation: "فهم نية البحث (معلوماتية، تصفحية، تجارية، شرائية) أساس نجاح SEO والإعلانات." },
+          { q: "تُعد الروابط الخلفية (Backlinks) القادمة من مواقع حكومية أو تعليمية أو صحفية كبرى:", options: ["روابط ضارة يجب حذفها", "روابط عالية الجودة ترفع من مصداقية وسلطة الموقع بشكل كبير", "بلا أي تأثير", "مخالفة للقانون"], answer: 1, explanation: "الجودة والملاءمة في الروابط الخلفية أهم بكثير من العدد الكبير لروابط ضعيفة." },
+          { q: "تُستخدم إضافات الإعلانات (Ad Extensions / Assets) في Google Ads مثل رقم الهاتف وروابط الأقسام لـ:", options: ["تقليل مساحة الإعلان", "زيادة مساحة ظهور الإعلان وتقديم معلومات إضافية ترفع معدل النقر (CTR)", "رفع تكلفة النقرة دون فائدة", "إخفاء اسم الشركة"], answer: 1, explanation: "الإضافات تجعل الإعلان أكثر بروزاً وفائدة للمستخدم." },
+          { q: "يُشير مصطلح الروابط المكسورة (Broken Links - 404) إلى:", options: ["روابط تعمل بسرعة فائقة", "روابط تؤدي إلى صفحات محذوفة أو غير موجودة مما يضر بتجربة المستخدم وSEO", "روابط مشفرة", "روابط مدفوعة"], answer: 1, explanation: "يجب إصلاح الروابط المكسورة أو توجيهها عبر إعادة التوجيه 301." },
+          { q: "إعادة التوجيه الدائمة (301 Redirect) تُستخدم عندما:", options: ["نريد حذف الموقع نهائياً", "ننقل محتوى صفحة إلى رابط جديد مع الحفاظ على قوة SEO والزوار", "نغلق المتجر للصيانة", "نزيد أسعار المنتجات"], answer: 1, explanation: "301 Redirect ينقل الزوار وعناكب البحث وقوة الترتيب إلى العنوان الجديد." },
+          { q: "نسبة التحويل في البحث العضوي (SEO) تميل لأن تكون مرتفعة لأن:", options: ["الزائر يصل إلى الموقع وهو يبحث بنشاط عن حل لمشكلته أو منتج يريده", "الموقع يعرض إعلانات مزعجة", "الأسعار مخفية", "الموقع بطيء"], answer: 0, explanation: "الزائر القادم من البحث لديه نية مسبقة واضحة." },
+          { q: "من أدوات البحث عن الكلمات المفتاحية وتحليل المنافسين في SEO:", options: ["Photoshop و Illustrator", "Google Keyword Planner و SEMrush و Ahrefs", "Excel و Word فقط", "Zoom و Teams"], answer: 1, explanation: "توفر هذه الأدوات بيانات حجم البحث وصعوبة المنافسة والكلمات المفتاحية." },
+          { q: "يُقصد بمعدل النقر إلى الظهور (CTR) في نتائج البحث أو الإعلانات:", options: ["(عدد النقرات ÷ عدد مرات الظهور) × 100", "(عدد المبيعات ÷ التكلفة) × 100", "(عدد الصفحات ÷ الروابط) × 100", "عدد الزوار الجدد"], answer: 0, explanation: "CTR يقيس مدى جاذبية العنوان والإعلان مقارنة بعدد مرات ظهوره." },
+          { q: "إذا كان موقعك بطيئاً جداً في التحميل على الهواتف الذكية فإن ذلك يؤدي إلى:", options: ["تحسن ترتيبه في جوجل", "ارتفاع معدل الارتداد وتراجع ترتيبه في نتائج البحث", "زيادة المبيعات تلقائياً", "عدم تأثر الزوار"], answer: 1, explanation: "السرعة والتوافق مع الجوال عاملان حاسمان في تجربة المستخدم والترتيب." },
+          { q: "تعتمد محركات البحث حالياً نسخة سطح المكتب من الموقع أساساً للفهرسة قبل نسخة الجوال.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تعتمد الفهرسة على نسخة الجوال أولاً (Mobile-First Indexing)." },
+          { q: "تتميز الكلمات المفتاحية الطويلة (Long-Tail) بانخفاض حجم البحث عليها وارتفاع معدل تحويلها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ لأنها تعبر عن نية شرائية محددة ومنافسة أقل." },
+          { q: "تتوقف الإعلانات المدفوعة عن الظهور فور توقف الإنفاق، بخلاف الترتيب المكتسب بتحسين محركات البحث.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ SEO يبني أصلاً مستداماً طويل الأمد." },
+          { q: "يُحدد ترتيب الإعلان في محرك البحث بقيمة المزايدة المالية وحدها دون النظر إلى جودة الإعلان.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ Ad Rank = Bid × Quality Score." },
+          { q: "ظهر المحتوى الذي ينتجه المستخدمون في مرحلة الويب الساكن (Web 1.0).", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ ظهر في مرحلة الويب التفاعلي Web 2.0." },
+          { q: "تبدأ غالبية التجارب الرقمية على الإنترنت من خلال محركات البحث.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ نحو 68% من التجارب الرقمية تبدأ بمحرك بحث." },
+          { q: "حشو الكلمات المفتاحية بشكل مكرر ومصطنع يرفع ترتيب الموقع في جوجل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يُعد ممارسة مخالفة تؤدي لمعاقبة الموقع." },
+          { q: "تُستخدم الكلمات المفتاحية السلبية (Negative Keywords) لمنع ظهور الإعلان في عمليات بحث غير ذات صلة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ توفر الميزانية وترفع جودة النقرات." },
+          { q: "النص البديل للصور (Alt Text) يساعد محركات البحث على فهم محتوى الصور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ كما يدعم إمكانية الوصول للمكفوفين." },
+          { q: "يُقصد بـ Off-Page SEO تحسين العناوين والوصف داخل صفحات الموقع نفسه.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هذا On-Page SEO، أما Off-Page فيتعلق بالروابط الخارجية والسمعة." },
+          { q: "تساعد خريطة الموقع XML Sitemap عناكب البحث على اكتشاف صفحات الموقع وفهرستها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تسهل عملية الزحف والفهرسة." },
+          { q: "نموذج الدفع مقابل النقرة (PPC) يلزم المعلن بالدفع حتى لو لم ينقر أحد على إعلانه.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الدفع يتم فقط عند النقر على الإعلان." },
+          { q: "تحسين البحث المحلي (Local SEO) مهم للشركات التي تستهدف عملاء في منطقة جغرافية محددة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يعزز الظهور في الخرائط والبحث المحلي." },
+          { q: "تُمنح نقاط الجودة (Quality Score) في إعلانات جوجل على مقياس من 1 إلى 10.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ النقاط العالية تخفض تكلفة النقرة." },
+          { q: "تُعد الروابط المكسورة (404) مفيدة لتحسين تجربة الزائر ورفع ترتيب الموقع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تضر بتجربة المستخدم ويجب إصلاحها." },
+          { q: "إعادة التوجيه الدائمة (301) تحافظ على قوة SEO عند تغيير رابط صفحة قديمة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تنقل سلطة الصفحة للرابط الجديد." },
+          { q: "يُقصد بالزحف (Crawling) قيام برامج محرك البحث باكتشاف صفحات الويب عبر الروابط.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ هي الخطوة الأولى قبل الفهرسة والترتيب." },
+          { q: "يغني SEO تماماً عن الحاجة لجودة المحتوى طالما أن الموقع سريع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ المحتوى القيم والمفيد هو الملك في تحسين محركات البحث." },
+          { q: "أداة Google Search Console تتيح متابعة أداء الموقع وحالة فهرسته مجاناً.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ أداة أساسية من جوجل لأصحاب المواقع." },
+          { q: "نموذج CPM يحاسب المعلن مقابل كل ألف ظهور للإعلان.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Cost Per Mille." },
+          { q: "الروابط الداخلية (Internal Links) تربط صفحات الموقع ببعضها وتسهل التصفح.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ وتساعد في توزيع سلطة الصفحات." },
+          { q: "يُشير معيار E-E-A-T إلى الخبرة والسلطة والموثوقية في المحتوى.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تركز عليه جوجل لتقييم جودة الصفحات." },
+          { q: "إعلانات شبكة العرض (GDN) تظهر في نتائج البحث النصية فقط.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تظهر كصور ولافتات وفيديو عبر المواقع والتطبيقات." },
+          { q: "الويب الساكن (Web 1.0) كان يسمح للمستخدمين بإنشاء المحتوى والتعليق بحرية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ كان للقراءة فقط." },
+          { q: "ملف robots.txt يوجه عناكب البحث حول الصفحات المسموح أو الممنوع زحفها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ ينظم عملية الزحف." },
+          { q: "ارتفاع نقاط الجودة (Quality Score) يؤدي إلى خفض تكلفة النقرة الفعلية على المعلن.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تكافئ جوجل الإعلانات الملائمة ذات التجربة الجيدة." },
+          { q: "تُعد الروابط الخلفية (Backlinks) من مواقع موثوقة عامل قوة في ترتيب الموقع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تمثل إشارة ثقة لمحركات البحث." },
+          { q: "يمكن تحقيق نتائج فورية في نفس اليوم من خلال SEO دون أي إعلانات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ SEO استراتيجية متوسطة وطويلة الأمد." },
+          { q: "مؤشرات Core Web Vitals تقيس سرعة التحميل والتفاعل والاستقرار البصري للصفحة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ وهي جزء من معايير تجربة الصفحة." },
+          { q: "إضافات الإعلانات (Ad Extensions) تزيد من مساحة الإعلان وترفع معدل النقر.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ توفر روابط ومعلومات إضافية مفيدة." }
+        ]
+      },
+      {
+        id: "rev123",
+        tag: "مراجعة مجمعة • 30 سؤالاً",
+        title: "بنك أسئلة الفصول الأول والثاني والثالث (مراجعة مجمعة)",
+        description: "اختبار مراجعة مركز يضم 15 سؤال اختيار من متعدد و15 سؤال صواب وخطأ من شيت المراجعة المجمعة للفصول 1 و 2 و 3.",
+        certMinScore: 28,
+        questions: [
+          { q: "[الفصل 1] كيف توصف العلاقة بين الأعمال الإلكترونية والتجارة الإلكترونية؟", options: ["مصطلحان مترادفان لا يفترقان", "التجارة الإلكترونية هي الأوسع وتشمل الأعمال الإلكترونية", "التجارة الإلكترونية جزء يندرج تحت الأعمال الإلكترونية", "لا صلة بين المفهومين"], answer: 2, explanation: "الأعمال الإلكترونية تشمل كل العمليات الرقمية داخل وخارج المنشأة، والتجارة الإلكترونية جزء منها يختص بالبيع والشراء." },
+          { q: "[الفصل 1] متجر إلكتروني يبيع منتجاته مباشرة للمستهلك النهائي. أي أنماط التجارة الإلكترونية يمثل؟", options: ["الأعمال إلى الأعمال B2B", "الأعمال إلى المستهلك B2C", "المستهلك إلى المستهلك C2C", "المستهلك إلى الأعمال C2B"], answer: 1, explanation: "B2C (Business to Consumer) هو البيع المباشر من المتجر للمستهلك النهائي." },
+          { q: "[الفصل 1] جامعة تدير شؤون طلابها ودرجاتهم وجداولهم إلكترونياً بالكامل دون أن تبيع شيئاً. كيف يُصنف نشاطها؟", options: ["تجارة إلكترونية فقط", "أعمال إلكترونية دون تجارة إلكترونية", "تجارة وأعمال إلكترونية معاً", "لا يندرج تحت أي منهما"], answer: 1, explanation: "لعدم وجود عملية بيع أو شراء تجارية، يُصنف النشاط كأعمال إلكترونية داخلية." },
+          { q: "[الفصل 1] ما اسم نموذج الإيراد الذي تُقدّم فيه نسخة مجانية دائمة من الخدمة وأخرى مدفوعة بمزايا إضافية؟", options: ["نموذج الاشتراك", "نموذج الفريميوم", "نموذج العمولة", "نموذج الإعلانات"], answer: 1, explanation: "نموذج الفريميوم (Freemium) يتيح النسخة الأساسية مجاناً للأبد ويفرض رسوماً على المزايا المتقدمة." },
+          { q: "[الفصل 1] مصنع يُرسل أمر شراء لمورده من خلال نظام إلكتروني يربط بين الطرفين. ما تصنيف هذا النشاط؟", options: ["أعمال إلكترونية فقط لأنه نشاط داخلي", "تجارة إلكترونية من نمط الأعمال إلى الأعمال، وأعمال إلكترونية في الوقت ذاته", "ليس تجارة إلكترونية لغياب المستهلك النهائي", "تجارة إلكترونية فقط لأنه لا يمس العمليات الداخلية"], answer: 1, explanation: "هو معاملة شرائية بين منشأتين (B2B) وفي الوقت ذاته جزء من منظومة الأعمال الإلكترونية." },
+          { q: "[الفصل 2] أي المعادلات التالية هي الصحيحة لحساب العائد على الاستثمار؟", options: ["(الإيرادات ÷ التكلفة) × 100%", "((العائد - التكلفة) ÷ التكلفة) × 100%", "((العائد - التكلفة) ÷ العائد) × 100%", "(التكلفة ÷ العائد) × 100%"], answer: 1, explanation: "ROI = ((العائد - التكلفة) ÷ التكلفة) × 100%." },
+          { q: "[الفصل 2] شركة ناشئة تسعى إلى مبيعات فورية في أسبوع افتتاحها. أي القنوات الرقمية أنسب لها؟", options: ["تحسين محركات البحث SEO", "الإعلانات المدفوعة PPC", "التسويق بالمحتوى عبر المدونة", "بناء مجتمع مهني على لينكد إن"], answer: 1, explanation: "الإعلانات المدفوعة تحقق ظهوراً ومبيعات فورية خلال أيام." },
+          { q: "[الفصل 2] بلغت تكلفة حملة إعلانية 8,000 جنيه وحققت مبيعات قدرها 20,000 جنيه. فما العائد على الاستثمار؟", options: ["150%", "250%", "120%", "40%"], answer: 0, explanation: "ROI = ((20,000 - 8,000) ÷ 8,000) × 100 = (12,000 ÷ 8,000) × 100 = 150%." },
+          { q: "[الفصل 2] ماذا تسمى المرحلة التي يكون العميل فيها قد أدرك حاجته وشرع يقارن بين البدائل؟", options: ["أعلى القمع TOFU", "وسط القمع MOFU", "أسفل القمع BOFU", "مرحلة الولاء والترويج"], answer: 1, explanation: "وسط القمع (MOFU) هو مرحلة الاهتمام وتقييم ومقارنة البدائل." },
+          { q: "[الفصل 2] أي المؤشرات التالية يقيس نسبة الزوار الذين يغادرون الموقع من الصفحة الأولى دون أي تفاعل؟", options: ["معدل التحويل", "معدل الارتداد", "معدل النقر", "مدة الجلسة"], answer: 1, explanation: "معدل الارتداد (Bounce Rate) يقيس نسبة المغادرة الفورية من الصفحة الأولى." },
+          { q: "[الفصل 3] بحسب قاعدة المحتوى 5-3-2، كم منشوراً من كل عشرة ينبغي أن يكون منقولاً من مصادر أخرى؟", options: ["منشوران", "ثلاثة منشورات", "خمسة منشورات", "عشرة منشورات"], answer: 2, explanation: "5 منشورات منتقاة من مصادر أخرى، 3 أصلية تعليمية، و2 شخصية إنسانية." },
+          { q: "[الفصل 3] علامة تجارية تريد بيع برنامج محاسبة لمديري الشركات. أي المنصات الاجتماعية أنسب لها؟", options: ["تيك توك", "لينكد إن", "إنستجرام", "سناب شات"], answer: 1, explanation: "لينكد إن المنصة المثالية لاستهداف المديرين وقطاع الأعمال B2B." },
+          { q: "[الفصل 3] صفحة عدد متابعيها 10,000، ونال أحد منشوراتها 300 إعجاب و150 تعليقاً و50 مشاركة. فما معدل التفاعل؟", options: ["3%", "5%", "50%", "0.5%"], answer: 1, explanation: "معدل التفاعل = ((300 + 150 + 50) ÷ 10,000) × 100 = (500 ÷ 10,000) × 100 = 5%." },
+          { q: "[الفصل 3] ماذا يقصد بمكون «البنية التحتية التقنية» في البيئة الإلكترونية؟", options: ["تشريعات حماية المستهلك والخصوصية", "الشبكات والخوادم السحابية وقواعد البيانات وأدوات الأمن", "المتاجر والتطبيقات ومنصات التواصل", "بوابات الدفع ونظم الفوترة والشحن"], answer: 1, explanation: "البنية التحتية التقنية تشمل الشبكات والخوادم السحابية وقواعد البيانات وأمن المعلومات." },
+          { q: "[الفصل 3] متجر صغير لمنتجات العناية الطبيعية ميزانيته محدودة ويستهدف أعلى تفاعل ممكن، أي فئات المؤثرين يختار؟", options: ["الميجا (أكثر من مليون متابع)", "الماكرو (من 100 ألف إلى مليون)", "النانو والمايكرو (من ألف إلى 100 ألف)", "لا فرق بين الفئات في معدل التفاعل"], answer: 2, explanation: "مؤثرو النانو والمايكرو يحققون أعلى نسب تفاعل وتكلفة مناسبة للميزانيات المحدودة." },
+          { q: "[الفصل 1] كل نشاط تجارة إلكترونية يُعد أعمالاً إلكترونية، في حين لا يُعد كل نشاط أعمال إلكترونية تجارة إلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ الأعمال الإلكترونية هي الإطار الأشمل." },
+          { q: "[الفصل 1] تقتصر الأعمال الإلكترونية على عمليات البيع والشراء عبر الإنترنت.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تشمل العمليات الداخلية أيضاً." },
+          { q: "[الفصل 1] يشترط في التجارة الإلكترونية وجود معاملة بيع أو شراء، بينما تخلو كثير من أنشطة الأعمال الإلكترونية منها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ مثل إدارة الموارد البشرية والمخزون." },
+          { q: "[الفصل 1] صفة «الإلكتروني» حالة ثنائية لا درجات فيها: فالعملية إما إلكترونية بالكامل أو تقليدية بالكامل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ توجد تجارة إلكترونية جزئية (بعض الأبعاد رقمي وبعضها مادي)." },
+          { q: "[الفصل 2] يفوق التسويق الإلكتروني التسويق التقليدي في التكلفة ويقل عنه دقة في استهداف الجمهور.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الإلكتروني أقل تكلفة وأعلى دقة." },
+          { q: "[الفصل 2] تُحتسب تكاليف التصميم والمحتوى وأجور العاملين إلى جانب ميزانية الإعلان عند حساب العائد على الاستثمار.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ لضمان دقة قياس صافي العائد." },
+          { q: "[الفصل 2] يأتي التسويق عبر البريد الإلكتروني في مقدمة القنوات الرقمية من حيث العائد على الاستثمار.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يحقق أعلى عائد ROI (42:1)." },
+          { q: "[الفصل 2] إذا بلغ العائد على الاستثمار صفراً فمعناه أن الشركة خسرت كل ما أنفقته على الحملة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ صفر يعني التعادل (العائد يساوي التكلفة)." },
+          { q: "[الفصل 2] أعلى القمع هو الموضع المناسب لعرض الخصومات وطلب الشراء المباشر من العميل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ أعلى القمع للوعي، وأسفل القمع للشراء المباشر." },
+          { q: "[الفصل 2] العائد على الاستثمار نسبة لا مبلغ، فقد تفوق حملة غيرها في النسبة وتقل عنها في الربح بالجنيه.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ النسبة تقيس الكفاءة النسبية لرأس المال." },
+          { q: "[الفصل 3] تعد المنطقة العربية من أعلى مناطق العالم في معدلات استخدام وسائل التواصل الاجتماعي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تسجل معدلات انتشار واستخدام قياسية." },
+          { q: "[الفصل 3] تتسم البيئة الإلكترونية بالاستقرار النسبي، فلا تتغير إلا على نحو بطيء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تتسم بالتغير السريع والديناميكية." },
+          { q: "[الفصل 3] تقضي قاعدة المحتوى 5-3-2 بأن يكون الجانب الأكبر من المنشورات ترويجياً للمنتجات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ 5 منتقاة، 3 تعليمية أصلية، و2 شخصية إنسانية." },
+          { q: "[الفصل 3] كلما اتسع جمهور المؤثر انخفض معدل التفاعل لديه في المعتاد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ علاقة عكسية بين عدد المتابعين ونسبة التفاعل." },
+          { q: "[الفصل 3] الغرض من الشق العضوي في التسويق عبر وسائل التواصل هو تحقيق البيع الفوري لا بناء الثقة والمجتمع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الشق العضوي يبني الثقة والمجتمع على المدى الطويل." }
+        ]
+      },
+      {
+        id: "math345",
+        tag: "المسائل والقوانين • 30 سؤالاً",
+        title: "شيت أسئلة الفصول الثالث والرابع والخامس (المسائل والقوانين)",
+        description: "يشمل 15 مسألة اختيار من متعدد و15 سؤال صواب وخطأ، مع دمج القوانين الرياضية وخطوات الحل وتحذيرات الأخطاء الشائعة في التعليل.",
+        certMinScore: 28,
+        questions: [
+          { q: "حملة إعلانية تكلفتها الإجمالية 5,000 جنيه وحققت مبيعات بقيمة 17,500 جنيه. ما العائد على الاستثمار (ROI)؟", options: ["350%", "250%", "150%", "71.4%"], answer: 1, explanation: "القانون: ROI = ((العائد - التكلفة) ÷ التكلفة) × 100. الخطوات: ((17,500 - 5,000) ÷ 5,000) × 100 = (12,500 ÷ 5,000) × 100 = 250%. تحذير: لا تقسم الإيرادات مباشرة على التكلفة دون طرح التكلفة أولاً." },
+          { q: "أطلقت شركة حملة بتكلفة 10,000 جنيه وجلبت 250 عميلاً جديداً. ما تكلفة الاستحواذ على العميل (CPA)؟", options: ["25 جنيهاً", "40 جنيهاً", "2,500 جنيه", "4 جنيهات"], answer: 1, explanation: "القانون: CPA = إجمالي تكلفة الحملة ÷ عدد العملاء الجدد المكتسبين. الخطوات: 10,000 ÷ 250 = 40 جنيهاً للعميل الواحد." },
+          { q: "إعلان ظهر 50,000 مرة وحصل على 1,250 نقرة. ما معدل النقر إلى الظهور (CTR)؟", options: ["2.5%", "40%", "0.25%", "25%"], answer: 0, explanation: "القانون: CTR = (عدد النقرات ÷ عدد مرات الظهور) × 100. الخطوات: (1,250 ÷ 50,000) × 100 = 2.5%." },
+          { q: "بلغت تكلفة حملة نقرات 3,600 جنيه وحصلت على 1,200 نقرة. ما متوسط تكلفة النقرة (CPC)؟", options: ["0.33 جنيه", "3 جنيهات", "30 جنيهاً", "4.8 جنيه"], answer: 1, explanation: "القانون: CPC = إجمالي التكلفة ÷ إجمالي النقرات. الخطوات: 3,600 ÷ 1,200 = 3 جنيهات للنقرة." },
+          { q: "متجر إلكتروني زاره 4,000 زائر خلال الأسبوع، وأتم 120 زائراً عملية الشراء. ما معدل التحويل (Conversion Rate)؟", options: ["3%", "33.3%", "0.3%", "12%"], answer: 0, explanation: "القانون: معدل التحويل = (عدد التحويلات ÷ إجمالي الزوار) × 100. الخطوات: (120 ÷ 4,000) × 100 = 3%." },
+          { q: "منشور على إنستجرام لحساب لديه 20,000 متابع حقق 600 إعجاب و120 تعليقاً و80 مشاركة. ما معدل التفاعل؟", options: ["3%", "4%", "8%", "0.4%"], answer: 1, explanation: "القانون: معدل التفاعل = ((إعجابات + تعليقات + مشاركات) ÷ عدد المتابعين) × 100. الخطوات: ((600 + 120 + 80) ÷ 20,000) × 100 = (800 ÷ 20,000) × 100 = 4%. تحذير: اجمع التفاعلات الثلاثة معاً ولا تكتفِ بالإعجابات." },
+          { q: "معلن (س) قدم عرض سعر 3 دولارات ونقاط جودته 6، ومعلن (ص) قدم عرض سعر 5 دولارات ونقاط جودته 3. ما ترتيب إعلان (س) وترتيب إعلان (ص) على الترتيب؟", options: ["18 و 15 (يظهر س أولاً)", "3 و 5 (يظهر ص أولاً)", "9 و 8", "15 و 18"], answer: 0, explanation: "القانون: Ad Rank (ترتيب الإعلان) = العرض (Bid) × نقاط الجودة (Quality Score). ترتيب (س) = 3 × 6 = 18. ترتيب (ص) = 5 × 3 = 15. يظهر (س) أولاً لأن 18 > 15." },
+          { q: "حملة بريد إلكتروني أُرسلت إلى 10,000 مشترك، فُتحت 2,500 رسالة، ونقر 500 مشترك على الرابط بداخلها. ما معدل الفتح (Open Rate)؟", options: ["5%", "20%", "25%", "50%"], answer: 2, explanation: "القانون: Open Rate = (عدد الرسائل المفتوحة ÷ إجمالي الرسائل المرسلة) × 100. الخطوات: (2,500 ÷ 10,000) × 100 = 25%." },
+          { q: "في نفس الحملة البريدية السابقة (2,500 رسالة مفتوحة و500 نقرة)، ما معدل النقر إلى الفتح (CTOR)؟", options: ["5%", "20%", "25%", "10%"], answer: 1, explanation: "القانون: CTOR = (عدد النقرات ÷ عدد الرسائل المفتوحة) × 100. الخطوات: (500 ÷ 2,500) × 100 = 20%. تحذير: لا تقسم على إجمالي المرسل عند طلب CTOR." },
+          { q: "ميزانية تسويق شهرية قدرها 50,000 جنيه تُدار وفق قاعدة 70/20/10. كم يُخصص للتجريب واختبار قنوات جديدة؟", options: ["35,000 جنيه", "10,000 جنيه", "5,000 جنيه", "25,000 جنيه"], answer: 2, explanation: "القاعدة: 70% للقنوات المستقرة (35,000)، 20% للتطوير (10,000)، و10% للتجريب = 50,000 × 10% = 5,000 جنيه." },
+          { q: "صفحة هبوط دخلها 2,000 زائر، وغادر 900 زائر منهم الصفحة الأولى فوراً دون أي نقرة أو تفاعل. ما معدل الارتداد (Bounce Rate)؟", options: ["55%", "45%", "9%", "22.2%"], answer: 1, explanation: "القانون: Bounce Rate = (الزوار المغادرون من الصفحة الأولى بلا تفاعل ÷ إجمالي الزوار) × 100. الخطوات: (900 ÷ 2,000) × 100 = 45%." },
+          { q: "حملة إعلانية تكلفتها 6,000 جنيه وحققت مبيعات بقيمة 6,000 جنيه. ما قيمة العائد على الاستثمار (ROI)؟", options: ["100%", "0%", "-100%", "60%"], answer: 1, explanation: "القانون: ROI = ((6,000 - 6,000) ÷ 6,000) × 100 = 0% (نقطة التعادل)." },
+          { q: "دفع معلن 2,000 جنيه مقابل 40,000 ظهور لإعلانه على شبكة العرض. ما التكلفة لكل ألف ظهور (CPM)؟", options: ["20 جنيهاً", "50 جنيهاً", "5 جنيهات", "200 جنيه"], answer: 1, explanation: "القانون: CPM = (إجمالي التكلفة ÷ إجمالي مرات الظهور) × 1,000. الخطوات: (2,000 ÷ 40,000) × 1,000 = 50 جنيهاً لكل ألف ظهور." },
+          { q: "شركة لديها 1,000 عميل في بداية الشهر، وفقدت 40 عميلاً خلال الشهر. ما معدل التسرب الشهري (Churn Rate)؟", options: ["4%", "40%", "0.4%", "96%"], answer: 0, explanation: "القانون: Churn Rate = (عدد العملاء المفقودين ÷ إجمالي العملاء في بداية الفترة) × 100. الخطوات: (40 ÷ 1,000) × 100 = 4%." },
+          { q: "إذا كان متوسط قيمة طلب العميل 500 جنيه، ويكرر الشراء 4 مرات سنوياً، ويستمر عميلاً لمدة 3 سنوات، فما القيمة الدائمة للعميل (CLV)؟", options: ["1,500 جنيه", "2,000 جنيه", "6,000 جنيه", "12,000 جنيه"], answer: 2, explanation: "القانون: CLV = متوسط قيمة الطلب × تكرار الشراء السنوي × مدة بقاء العميل بالسنوات. الخطوات: 500 × 4 × 3 = 6,000 جنيه." },
+          { q: "يُحسب ترتيب الإعلان (Ad Rank) في محركات البحث بضرب قيمة العرض المالي في نقاط الجودة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ القانون: Ad Rank = Bid × Quality Score." },
+          { q: "يقيس مؤشر معدل التسرب (Churn Rate) نسبة العملاء المفقودين إلى إجمالي العملاء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Churn = (العملاء المفقودون ÷ إجمالي العملاء) × 100." },
+          { q: "حملة بلغ عائدها على الاستثمار (ROI) صفراً تعني أن الشركة خسرت كل ما أنفقته عليها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ ROI = 0% يعني نقطة التعادل حيث العائد يساوي التكلفة تماماً، أما الخسارة الكاملة فتكون -100%." },
+          { q: "يُحسب معدل النقر (CTR) بقسمة عدد مرات الظهور على عدد النقرات ثم الضرب في 100.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ الصحيح هو قسمة عدد النقرات على عدد مرات الظهور × 100." },
+          { q: "يقيس مؤشر تكلفة الاستحواذ (CPA) ما تنفقه المنشأة للحصول على عميل جديد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ CPA = إجمالي التكلفة ÷ عدد العملاء الجدد." },
+          { q: "وفق قاعدة 5-3-2، إذا نشرت الشركة 20 منشوراً في الشهر فإن عدد المنشورات الشخصية الإنسانية يكون 4 منشورات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ نسبة المنشورات الشخصية 2 من كل 10 (أي 20%)، و20 × 20% = 4 منشورات." },
+          { q: "يُحسب معدل التفاعل على وسائل التواصل الاجتماعي بقسمة الإعجابات فقط على عدد المتابعين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يجب جمع الإعجابات والتعليقات والمشاركات معاً في البسط." },
+          { q: "المعيار الجيد لنسبة القيمة الدائمة للعميل إلى تكلفة الاستحواذ (CLV : CAC) هو أن تكون أكبر من 3 : 1.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ لضمان ربحية واستدامة اكتساب العملاء." },
+          { q: "إذا أنفقت شركة 4,000 جنيه وحققت مبيعات 10,000 جنيه فإن صافي الربح قبل النسبة هو 10,000 جنيه.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ صافي العائد = المبيعات - التكلفة = 10,000 - 4,000 = 6,000 جنيه." },
+          { q: "تقضي قاعدة توزيع الميزانية 70/20/10 بتخصيص 10% للتجريب واختبار قنوات جديدة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ 70% للقنوات المستقرة، 20% للتطوير، 10% للتجريب." },
+          { q: "مؤشر صافي نقاط الترويج (NPS) يُحسب بطرح نسبة المنتقدين من نسبة المروجين.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ NPS = % Promoters - % Detractors." },
+          { q: "ارتفاع نقاط الجودة (Quality Score) يؤدي إلى زيادة تكلفة النقرة الفعلية على المعلن.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ نقاط الجودة العالية تخفض تكلفة النقرة وتحسن موضع الإعلان." },
+          { q: "معدل التحويل (Conversion Rate) يُحسب بقسمة عدد التحويلات على إجمالي الزوار × 100.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ يقيس كفاءة الموقع في تحويل الزوار إلى مشترين." },
+          { q: "التكلفة لكل ألف ظهور (CPM) تعني التكلفة مقابل ألف نقرة على الإعلان.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ CPM تعني التكلفة لكل ألف ظهور (Impressions) لا نقرة." },
+          { q: "وفق قاعدة 80/20 في التسويق بالمحتوى، إذا كان إجمالي ساعات العمل 100 ساعة يُخصص 80 ساعة للتوزيع والترويج.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ 20% للإنشاء (20 ساعة) و80% للتوزيع والترويج (80 ساعة)." }
+        ]
+      },
+      {
+        id: "comp130",
+        tag: "الشيت الشامل • 130 سؤالاً",
+        title: "بنك أسئلة أعمال إلكترونية الشامل (جميع الفصول)",
+        description: "بنك الأسئلة الشامل للدكتور على جميع الفصول (130 سؤالاً متنوعاً بين الاختيار من متعدد والصواب والخطأ) مع التعليل الكامل لكل سؤال.",
+        certMinScore: 120,
+        questions: [
+          { q: "كيف توصف العلاقة بين الأعمال الإلكترونية والتجارة الإلكترونية؟", options: ["مصطلحان مترادفان لا يفترقان", "التجارة الإلكترونية جزء يندرج تحت الأعمال الإلكترونية", "الأعمال الإلكترونية جزء يندرج تحت التجارة الإلكترونية", "مفهومان منفصلان لا صلة بينهما"], answer: 1, explanation: "الأعمال الإلكترونية هي المظلة الأشمل لكافة العمليات الرقمية، والتجارة الإلكترونية جزء منها." },
+          { q: "أي الأنشطة التالية يُعد أعمالاً إلكترونية دون أن يكون تجارة إلكترونية؟", options: ["شراء هاتف من متجر إلكتروني", "حجز رحلة طيران عبر تطبيق", "تقديم طلب إجازة عبر نظام الموارد البشرية", "دفع فاتورة الكهرباء إلكترونياً"], answer: 2, explanation: "تقديم طلب إجازة داخلي للموظفين نشاط إداري إلكتروني لا يتضمن معاملة بيع أو شراء." },
+          { q: "أي المراحل التالية يُميّزها ظهور المحتوى الذي ينتجه المستخدمون ومنصات التواصل؟", options: ["الويب التفاعلي Web2.0", "الويب الساكن Web1.0", "الإنترنت المبكر قبل عام 1995", "مرحلة الإنترنت المتنقل"], answer: 0, explanation: "Web 2.0 أحدث ثورة التفاعل والمشاركة الاجتماعية." },
+          { q: "متجر إلكتروني يبيع منتجاته مباشرة للمستهلك النهائي. أي نماذج الأعمال الإلكترونية يمثل؟", options: ["الأعمال إلى الأعمال B2B", "الحكومة إلى المستهلك G2C", "المستهلك إلى المستهلك C2C", "الأعمال إلى المستهلك B2C"], answer: 3, explanation: "B2C يمثل البيع المباشر من المنشأة إلى المستهلك النهائي." },
+          { q: "خدمة تقدم بنسخة مجانية دائمة وأخرى مدفوعة بمزايا إضافية. ما اسم نموذج الإيراد هذا؟", options: ["نموذج الاشتراك", "نموذج الإعلانات", "نموذج العمولة", "نموذج الفريميوم"], answer: 3, explanation: "Freemium يجمع بين المجانية الأساسية الدائمة والاشتراك للمزايا المتقدمة." },
+          { q: "ماذا يقصد بمكون البنية التحتية التقنية في البيئة الإلكترونية؟", options: ["تشريعات حماية المستهلك والخصوصية", "المتاجر والتطبيقات ومنصات التواصل", "الشبكات والخوادم السحابية وقواعد البيانات وأدوات الأمن", "بوابات الدفع ونظم الفوترة والشحن"], answer: 2, explanation: "البنية التحتية التقنية هي الشبكات والخوادم وقواعد البيانات وأمن المعلومات." },
+          { q: "ما الفرق الجوهري بين البيئة التقليدية والبيئة الإلكترونية من حيث القياس؟", options: ["القياس في البيئة الإلكترونية فوري ومبني على البيانات بينما يصعب ويتقرب في التقليدية", "القياس في البيئة التقليدية فوري ودقيق بينما يتأخر في الإلكترونية", "القياس في البيئتين متماثل في الدقة", "القياس لا يستخدم في البيئة الإلكترونية"], answer: 0, explanation: "التحليلات الرقمية توفر قياساً لحظياً دقيقاً لكل نقرة وتحويل." },
+          { q: "ماذا تسمى المرحلة التي يكون العميل فيها قد أدرك حاجته وشرع يقارن بين البدائل؟", options: ["وسط القمع MOFU", "أعلى القمع TOFU", "أسفل القمع BOFU", "مرحلة الولاء"], answer: 0, explanation: "MOFU هي مرحلة الاهتمام والتقييم ومقارنة الخيارات." },
+          { q: "علامة تجارية تريد بيع برنامج محاسبة لمديري الشركات. أي المنصات الاجتماعية أنسب لها؟", options: ["تيك توك", "سناب شات", "لينكد إن", "بينتريست"], answer: 2, explanation: "لينكد إن الشبكة المهنية الأنسب لقطاع B2B والمديرين." },
+          { q: "متجر صغير لمنتجات العناية الطبيعية ميزانيته محدودة ويستهدف أعلى تفاعل ممكن، أي فئات المؤثرين يختار؟", options: ["الميجا أكثر من مليون متابع", "النانو والمايكرو (من ألف إلى 100 ألف)", "الماكرو (من 100 ألف إلى مليون)", "المشاهير من خارج المجال"], answer: 1, explanation: "النانو والمايكرو يحققون أعلى نسب تفاعل وتكلفة اقتصادية." },
+          { q: "شركة ناشئة تسعى إلى مبيعات فورية في أسبوع افتتاحها. أي القنوات الرقمية أنسب لها؟", options: ["تحسين محركات البحث SEO", "الإعلانات المدفوعة PPC", "التسويق بالمحتوى عبر المدونة", "بناء مجتمع مهني طويل المدى"], answer: 1, explanation: "الإعلانات المدفوعة تحقق زيارات ومبيعات فورية." },
+          { q: "أي المؤشرات التالية يقيس نسبة الزوار الذين يغادرون الموقع من الصفحة الأولى دون أي تفاعل؟", options: ["معدل التحويل", "معدل الارتداد", "معدل النقر", "متوسط مدة الجلسة"], answer: 1, explanation: "معدل الارتداد (Bounce Rate) يقيس المغادرة الفورية من الصفحة الأولى." },
+          { q: "ما الدور الأساسي لبوابة الدفع الإلكتروني في المتجر الإلكتروني؟", options: ["نقل بيانات الدفع المشفرة بين المتجر والبنك والتحقق من صحتها", "تخزين بيانات المنتجات وصورها", "تحديد سعر الشحن وزمن التسليم", "تحليل سلوك الزائر داخل الموقع"], answer: 0, explanation: "بوابة الدفع تؤمّن وتشفّر بيانات البطاقة وتتحقق من الرصيد مع البنك." },
+          { q: "بنك يستخدم نموذج تعلم آلي لتحديد العملاء المتوقع أن يغلقوا حساباتهم خلال ثلاثة أشهر. أي أنواع نظم إدارة علاقات العملاء يمثل ذلك؟", options: ["النوع التشغيلي", "نظام تخطيط موارد", "النوع التعاوني", "النوع التحليلي"], answer: 3, explanation: "CRM التحليلي يحلل البيانات للتنبؤ بالتسرب وسلوك العملاء." },
+          { q: "ما المقصود بالتركيز على العلاقة في مقابل التركيز على الصفقة؟", options: ["قياس النجاح بقيمة العميل طوال حياته بدل إيراد الصفقة الواحدة", "قياس النجاح بإيراد الصفقة الواحدة بدل قيمة العميل", "الاكتفاء ببيانات المعاملة دون سلوك العميل", "الاقتصار على الاستجابة للشكاوى بعد وقوعها"], answer: 0, explanation: "إدارة العلاقات تركز على القيمة الدائمة للعميل (CLV) والولاء المستمر." },
+          { q: "أي العناصر التالية أضيفت إلى المزيج التسويقي التقليدي ليصبح سباعياً 7Ps؟", options: ["المنتج والسعر والمكان", "الترويج والتوزيع والتسعير", "الجودة والكفاءة والابتكار", "الأشخاص والعمليات والدليل المادي"], answer: 3, explanation: "People, Process, Physical Evidence هي العناصر الثلاثة المضافة." },
+          { q: "وفق قاعدة 80/20 في التسويق بالمحتوى، كيف يُوزّع الجهد؟", options: ["ثمانون بالمئة للإنشاء وعشرون للتوزيع", "خمسون بالمئة لكل منهما", "ثمانون بالمئة للإعلان المدفوع وعشرون للمحتوى", "عشرون بالمئة للإنشاء وثمانون للتوزيع والترويج"], answer: 3, explanation: "20% لإنشاء المحتوى و80% لتوزيعه والترويج له." },
+          { q: "ما الغرض من استخدام بروتوكول التشفير SSL في المتاجر الإلكترونية؟", options: ["رفع سرعة تحميل الصفحات", "تحسين ترتيب الموقع في نتائج البحث فقط", "تأمين البيانات المتبادلة بين متصفح العميل والخادم", "تقليل تكلفة الاستضافة"], answer: 2, explanation: "SSL يشفر الاتصال لحماية بيانات الدخول والدفع." },
+          { q: "ما الميزة الأساسية لإنشاء متجر إلكتروني عبر منصة جاهزة بدل برمجته من الصفر؟", options: ["إتاحة تخصيص غير محدود للكود البرمجي", "الاستغناء التام عن بوابات الدفع والصيانة الفنية", "سرعة الإطلاق وانخفاض التكلفة", "عدم الحاجة إلى محتوى أو صور للمنتجات"], answer: 2, explanation: "المنصات الجاهزة مثل Shopify و WooCommerce توفر الوقت وتكلفة التطوير." },
+          { q: "ما الذي تقيسه أدوات تحليل الموقع مثل Google Analytics أساساً؟", options: ["جودة تصميم المنتج نفسه", "سلوك الزائر داخل الموقع ومصادر الزيارات والتحويلات", "التزام الموردين بمواعيد التسليم", "رضا الموظفين عن النظام"], answer: 1, explanation: "تتبع مصادر الزيارات والصفحات والتحويلات بدقة." },
+          { q: "تقتصر الأعمال الإلكترونية على عمليات البيع والشراء عبر الإنترنت.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تشمل الأنشطة الداخلية للمنشأة أيضاً." },
+          { q: "يعد نظام إدارة المخزون داخل المنشأة نشاط تجارة إلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هو نشاط أعمال إلكترونية داخلية." },
+          { q: "تعتمد محركات البحث منذ عام 2019 نسخة الجوال من الموقع أساساً للفهرسة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Mobile-First Indexing." },
+          { q: "أتاحت مرحلة الإنترنت المتنقل ظهور الخدمات القائمة على الموقع الجغرافي والدفع عبر المحمول.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ GPS والدفع المحمول من أبرز سماتها." },
+          { q: "يقوم نموذج الفريميوم على إتاحة النسخة الكاملة مجاناً لفترة محدودة ثم إيقافها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ النسخة الأساسية مجانية دائماً (هذا وصف التجربة المجانية Free Trial)." },
+          { q: "تتيح البيئة الإلكترونية للمنشأة العمل على مدار الساعة دون التقيد بساعات عمل محددة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ التوافر 24/7." },
+          { q: "تقتصر مكونات البيئة الإلكترونية على البنية التحتية التقنية وحدها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تضم الإطار القانوني والسوق والمستهلك." },
+          { q: "يتسع قمع التسويق من أعلى إلى أسفل لأن عدد العملاء يزداد في كل مرحلة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يضيق من أعلى إلى أسفل لتسرب العملاء." },
+          { q: "تقضي قاعدة المحتوى 5-3-2 بأن يكون الجانب الأكبر من المنشورات ترويجياً للمنتجات.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ 5 منتقاة، 3 تعليمية أصلية، 2 شخصية." },
+          { q: "يهدف الشق العضوي في التسويق عبر وسائل التواصل إلى تحقيق البيع الفوري لا بناء الثقة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يبني الثقة والمجتمع على المدى الطويل." },
+          { q: "تتوقف الإعلانات المدفوعة عن الظهور فور توقف الإنفاق، بخلاف الترتيب المكتسب بتحسين محركات البحث.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ SEO يبني أصلاً مستداماً." },
+          { q: "الكلمات المفتاحية الطويلة (Long-tail) حجم بحثها مرتفع ومعدل تحويلها منخفض.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ حجم بحثها منخفض ومعدل تحويلها مرتفع." },
+          { q: "يعد الدفع عند الاستلام من وسائل الدفع الإلكتروني المشفرة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هو وسيلة دفع نقدي تقليدية عند التسليم." },
+          { q: "إدارة علاقات العملاء منظومة تشمل السياسات والثقافة والأدوات التقنية ومقاييس الأداء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ وليست مجرد برنامج تقني فقط." },
+          { q: "يقيس مؤشر معدل التسرب (Churn) نسبة العملاء المفقودين إلى إجمالي العملاء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Churn Rate." },
+          { q: "يقصد بالقناة المملوكة (Owned) ما تملكه المنشأة فعلاً كموقعها وقائمة بريدها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ تخضع لسيطرة المنشأة الكاملة." },
+          { q: "يشترط في الهدف المصاغ وفق معايير SMART أن يكون قابلاً للقياس ومحدداً بإطار زمني.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Measurable & Time-bound." },
+          { q: "من متطلبات حماية الخصوصية إتاحة خيار إلغاء الاشتراك في الرسائل التسويقية للعميل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ حق أساسي للمستخدم." },
+          { q: "يتطلب إنشاء متجر إلكتروني عبر منصة جاهزة برمجة الموقع من الصفر.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ المنصات الجاهزة تغني عن البرمجة من الصفر." },
+          { q: "تقيس أدوات تحليل المواقع سلوك الزائر ومصادر الزيارات ومعدلات التحويل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ مثل Google Analytics." },
+          { q: "جامعة تدير شؤون طلابها ودرجاتهم وجداولهم إلكترونياً بالكامل دون أن تبيع شيئاً. كيف يُصنف نشاطها؟", options: ["تجارة إلكترونية فقط", "تجارة وأعمال إلكترونية معاً", "أعمال إلكترونية دون تجارة إلكترونية", "نشاط إداري تقليدي لا يُصنف ضمن أي منهما"], answer: 2, explanation: "أعمال إلكترونية داخلية لعدم وجود بيع أو شراء." },
+          { q: "أي المؤشرات التالية يُعبّر عن نجاح التجارة الإلكترونية تحديداً لا عن الأعمال الإلكترونية عموماً؟", options: ["سرعة إنجاز المعاملات الداخلية", "نسبة رضا الموظفين عن النظام", "عدد التقارير الإدارية الصادرة شهرياً", "معدل التحويل وحجم المبيعات"], answer: 3, explanation: "معدل التحويل والمبيعات يرتبطان مباشرة بعمليات البيع والتجارة." },
+          { q: "موقع تعريفي ثابت لا يتيح للزائر إضافة تعليق أو محتوى. إلى أي مراحل تطور الإنترنت ينتمي؟", options: ["الويب الساكن Web1.0", "الويب التفاعلي Web2.0", "مرحلة الذكاء الاصطناعي والسحابة", "مرحلة تبادل البيانات الإلكتروني EDI"], answer: 0, explanation: "Web 1.0 مواقع ثابتة للقراءة فقط." },
+          { q: "منصة تتيح للأفراد بيع أغراضهم المستعملة لأفراد آخرين. أي النماذج تمثل؟", options: ["الأعمال إلى المستهلك B2C", "المستهلك إلى المستهلك C2C", "الأعمال إلى الأعمال B2B", "الحكومة إلى الأعمال G2B"], answer: 1, explanation: "C2C تعاملات بين مستهلكين أفراد." },
+          { q: "منصة تأخذ نسبة من قيمة كل صفقة تتم عبرها بين بائع ومشترٍ. ما نموذج الإيراد المستخدم؟", options: ["نموذج الاشتراك", "نموذج العمولة", "نموذج الإعلانات", "نموذج الفريميوم"], answer: 1, explanation: "نموذج العمولة (Commission) على الصفقات." },
+          { q: "أي العناصر التالية يندرج تحت مكوّن «الإطار القانوني والتنظيمي» للبيئة الإلكترونية؟", options: ["أدوات التحليل ولوحات المؤشرات", "الخوادم السحابية وشبكات التوزيع", "منصات الدفع وشركات الشحن والضرائب الرقمية", "تشريعات حماية البيانات"], answer: 3, explanation: "تشريعات حماية البيانات والخصوصية جزء من الإطار القانوني." },
+          { q: "ما الأثر المباشر للبيئة الإلكترونية على المستهلك من حيث تكلفة البحث والمقارنة؟", options: ["ترتفع التكلفة لصعوبة الوصول للمعلومة", "تنخفض لدى التاجر وترتفع لدى المستهلك", "تبقى كما هي دون تغيير", "تنخفض التكلفة وتزداد قدرته التفاوضية"], answer: 3, explanation: "المقارنة الفورية تخفض التكلفة وتزيد قوة المستهلك." },
+          { q: "شركة تعرض خصماً وتطلب الشراء الفوري ممن لم يسمع باسمها من قبل. ما الخطأ في هذا التصرف؟", options: ["قدمت محتوى أسفل القمع لجمهور في أعلى القمع", "استخدمت قناة غير مناسبة للجمهور", "قدمت محتوى أعلى القمع لجمهور في أسفله", "أهملت قياس معدل التحويل"], answer: 0, explanation: "طلب الشراء (BOFU) قبل بناء الوعي (TOFU)." },
+          { q: "علامة أزياء تستهدف الفتيات دون الخامسة والعشرين بمحتوى بصري قصير. أي المنصات أنسب لها؟", options: ["تيك توك وإنستجرام", "لينكد إن", "البريد الإلكتروني", "المنتديات المتخصصة"], answer: 0, explanation: "تيك توك وإنستجرام الأنسب للفئة الشابة والمحتوى البصري." },
+          { q: "وفق قاعدة المحتوى 5-3-2، كم منشوراً من كل عشرة ينبغي أن يكون منقولاً من مصادر أخرى؟", options: ["منشوران", "ثلاثة منشورات", "سبعة منشورات", "خمسة منشورات"], answer: 3, explanation: "5 منشورات منتقاة من مصادر أخرى." },
+          { q: "ما الفرق الجوهري بين تحسين محركات البحث والإعلانات المدفوعة؟", options: ["تحسين محركات البحث أسرع أثراً من الإعلان المدفوع", "الإعلان المدفوع يبني أصلاً دائماً للمنشأة", "تحسين محركات البحث يستهدف النتائج المجانية ولا يدفع فيه للمحرك مقابل النقرة", "كلاهما يتوقف أثره فور توقف الإنفاق"], answer: 2, explanation: "SEO يستهدف النتائج العضوية المجانية." },
+          { q: "ما الذي يقيسه مؤشر تكلفة الاستحواذ CPA؟", options: ["تكلفة الظهور الواحد للإعلان", "تكلفة النقرة الواحدة", "تكلفة الحصول على عميل جديد", "نسبة النقر إلى الظهور"], answer: 2, explanation: "CPA يقيس تكلفة اكتساب عميل أو تحويل واحد." },
+          { q: "أي الخصائص التالية تميز المحفظة الإلكترونية عن بطاقة الائتمان؟", options: ["تحفظ بيانات الدفع لدى مزود الخدمة فلا تُدخل في كل عملية", "لا تحتاج إلى اتصال بالإنترنت إطلاقاً", "تعمل داخل المتاجر التقليدية فقط", "تصدرها البنوك المركزية دون غيرها"], answer: 0, explanation: "المحفظة الرقمية تسهل الدفع السريع الآمن دون إعادة إدخال بيانات البطاقة." },
+          { q: "موظف خدمة عملاء يرى على شاشته أن العميل اشتكى أمس عبر صفحة الشركة وتواصل مع المبيعات صباحاً. أي أنواع نظم إدارة علاقات العملاء يحقق ذلك؟", options: ["النوع التشغيلي", "النوع التعاوني", "النوع التحليلي", "نظام أتمتة مكتبية"], answer: 1, explanation: "CRM التعاوني يوحد المعلومات بين مختلف الإدارات والقنوات." },
+          { q: "شركة اشترت أغلى نظام لإدارة علاقات العملاء، وبعد ستة أشهر ما زال موظفوها يسجلون العملاء في ملفات منفصلة. ما التفسير الأرجح؟", options: ["النظام المشترى غير مطابق للمواصفات التقنية", "عدد العملاء أقل من أن يحتاج نظاماً", "الشركة وفرت الأداة التقنية وأهملت الإجراءات والثقافة والتدريب", "البيانات المتاحة أكثر مما يستوعبه النظام"], answer: 2, explanation: "نجاح CRM يتطلب تكامل الثقافة والتدريب والعمليات مع التقنية." },
+          { q: "تقييمات المشترين وشارة الدفع الآمن وسياسة الاسترجاع المعلنة. أي عناصر المزيج التسويقي الرقمي تمثل؟", options: ["العمليات Process", "الأشخاص People", "المكان Place", "الدليل المادي Physical Evidence"], answer: 3, explanation: "الدليل المادي يعزز الثقة في المتجر الرقمي." },
+          { q: "أي القنوات التالية تُعد قناة مملوكة Owned في توزيع المحتوى؟", options: ["تغطية إعلامية مجانية", "قائمة البريد الإلكتروني والموقع", "إعلان ممول على منصة تواصل", "تعاون مدفوع مع مؤثر"], answer: 1, explanation: "الموقع وقائمة البريد ملك خالص للمنشأة." },
+          { q: "أي الممارسات التالية يُعد التزاماً بمبدأ حماية خصوصية بيانات العملاء؟", options: ["مشاركة قوائم العملاء مع شركاء تجاريين دون إذنهم", "جمع موافقة صريحة من العميل قبل استخدام بياناته لأغراض تسويقية", "الاحتفاظ ببيانات البطاقات كاملة داخل قاعدة بيانات المتجر", "إلغاء خيار إلغاء الاشتراك من الرسائل"], answer: 1, explanation: "الموافقة الصريحة (Opt-in) أساس حماية الخصوصية." },
+          { q: "أي العناصر التالية يُعد ركناً أساسياً لا يكتمل المتجر الإلكتروني بدونه؟", options: ["كتالوج المنتجات وسلة التسوق ونظام الدفع", "مدونة مقالات أسبوعية", "حساب على كل منصات التواصل", "تطبيق محمول في المتاجر"], answer: 0, explanation: "الكتالوج والسلة والدفع هم جوهر وظيفة المتجر الإلكتروني." },
+          { q: "لاحظ صاحب متجر ارتفاع عدد السلات المتروكة. أي الإجراءات أنسب لمعالجة ذلك؟", options: ["زيادة الإنفاق الإعلاني لجذب زوار جدد", "رفع أسعار المنتجات لتعويض الفاقد", "تفعيل رسالة آلية لتذكير العميل بسلته وتبسيط خطوات الدفع", "إيقاف وسائل الدفع الإلكتروني"], answer: 2, explanation: "رسائل السلة المتروكة وتبسيط الدفع يستردان المبيعات الضائعة." },
+          { q: "كل نشاط تجارة إلكترونية يُعد أعمالاً إلكترونية، في حين لا يُعد كل نشاط أعمال إلكترونية تجارة إلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "صفة «الإلكتروني» حالة ثنائية لا درجات فيها فالعملية إما إلكترونية بالكامل أو تقليدية بالكامل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ توجد تجارة إلكترونية جزئية." },
+          { q: "تعد تشريعات حماية المستهلك جزءاً من البنية التحتية التقنية للأعمال الإلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هي جزء من الإطار القانوني والتنظيمي." },
+          { q: "استخدم تبادل البيانات الإلكتروني EDI بين المؤسسات الكبرى قبل انتشار الإنترنت التجاري.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يُقصد بنموذج المعاملات C2C التي تتم بين الحكومة والمستهلك.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ C2C بين مستهلك ومستهلك." },
+          { q: "مصلحة حكومية تدير الإفراج الجمركي ومستنداته إلكترونياً دون بيع أي سلعة. ماذا يُثبت هذا المثال؟", options: ["أن الأعمال الإلكترونية تقتصر على القطاع الخاص", "أن الأعمال الإلكترونية قد توجد بلا تجارة إلكترونية", "أن التجارة الإلكترونية أوسع من الأعمال الإلكترونية", "أن المفهومين مترادفان في القطاع الحكومي"], answer: 1, explanation: "تطبيقات الأعمال الإلكترونية تمتد للقطاع الحكومي دون بيع تجاري." },
+          { q: "مصنع يُرسل أمر شراء لمورده عبر نظام إلكتروني يربط بين الطرفين. ما تصنيف هذا النشاط؟", options: ["تجارة إلكترونية من نمط الأعمال إلى الأعمال، وأعمال إلكترونية في الوقت ذاته", "تجارة إلكترونية فقط لأنه معاملة شرائية", "أعمال إلكترونية فقط لأنه نشاط داخلي", "نشاط لوجستي يخرج عن نطاق المفهومين"], answer: 0, explanation: "B2B تجارة إلكترونية وأعمال إلكترونية معاً." },
+          { q: "يهدف النوع التحليلي من نظم إدارة علاقات العملاء إلى استخراج المعرفة من البيانات ودعم القرار.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "تقضي قاعدة توزيع الميزانية 70/20/10 بتخصيص عشرة بالمئة للتجريب واختبار قنوات جديدة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يُحدد ترتيب الإعلان في محرك البحث بقيمة المزايدة المالية وحدها دون النظر إلى جودة الإعلان.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ Ad Rank = Bid × Quality Score." },
+          { q: "يقيس معدل الارتداد نسبة الزوار الذين يغادرون الموقع من الصفحة الأولى دون تفاعل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "تقضي قاعدة 80/20 في التسويق بالمحتوى بتخصيص 80% من الجهد للإنشاء و20% للتوزيع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ 20% للإنشاء و80% للتوزيع." },
+          { q: "مرحلة أسفل القمع BOFU هي المرحلة التي لا يعرف فيها العميل العلامة التجارية بعد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هذه مرحلة أعلى القمع TOFU." },
+          { q: "يقتصر التسويق عبر وسائل التواصل على الإعلانات المدفوعة دون المحتوى العضوي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يجمع بين العضوي والمدفوع." },
+          { q: "تقوم بوابة الدفع الإلكتروني بنقل بيانات الدفع مشفّرة بين المتجر والجهة المصرفية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يُصنف المؤثر الذي يتراوح جمهوره بين عشرة آلاف ومئة ألف متابع في فئة المايكرو.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "تسترد رسالة السلة المتروكة الآلية جزءاً من المبيعات التي كانت ضائعة بالفعل.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "من خصائص البيئة الإلكترونية ارتفاع تكلفة البحث والمقارنة على المستهلك.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تنخفض تكلفة البحث والمقارنة." },
+          { q: "يؤمن بروتوكول SSL البيانات المتبادلة بين متصفح العميل وخادم المتجر.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يُقصد بصفحة الهبوط عرض كل منتجات المتجر في صفحة واحدة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تركز على هدف واحد محدد." },
+          { q: "يعد الإطار القانوني والتنظيمي أحد مكونات البيئة الإلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "اكتساب عميل جديد أقل تكلفة من الاحتفاظ بعميل حالي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ اكتساب عميل جديد يكلف 5 إلى 7 أضعاف الاحتفاظ بحالي." },
+          { q: "بوابة حكومية تتيح للمواطن سداد الرسوم واستخراج المستندات إلكترونياً. أي النماذج تمثل؟", options: ["الأعمال إلى الأعمال B2B", "الأعمال إلى المستهلك B2C", "الحكومة إلى المستهلك G2C", "المستهلك إلى الحكومة C2G فقط"], answer: 2, explanation: "تقديم الخدمات الحكومية للمواطنين يمثل G2C." },
+          { q: "أي العناصر التالية يُعد جزءاً من البنية التحتية التقنية للأعمال الإلكترونية؟", options: ["تشريعات حماية المستهلك", "سلوك المستهلك وتفضيلاته", "حملات التسويق بالمؤثرين", "الشبكات والخوادم السحابية وقواعد البيانات"], answer: 3, explanation: "الشبكات والخوادم وقواعد البيانات هي البنية التقنية." },
+          { q: "منصة محتوى تتيح مشاهدة مجانية مقابل عرض إعلانات. ما نموذج الإيراد الذي تعتمد عليه؟", options: ["نموذج العمولة", "نموذج الإعلانات", "نموذج الاشتراك", "نموذج بيع البيانات"], answer: 1, explanation: "نموذج الإعلانات (Advertising Model)." },
+          { q: "شركة وجدت أن منافسيها في السوق لم يعودوا محليين بل من ثلاث قارات. أي خصائص البيئة الإلكترونية يفسر ذلك؟", options: ["التوافر على مدار الساعة", "إمكانية التخصيص للعميل", "قابلية القياس الدقيق", "العالمية وزوال الحدود الجغرافية"], answer: 3, explanation: "العالمية تزيل الحواجز الجغرافية." },
+          { q: "متجر إلكتروني يتلقى الطلبات ليلاً ونهاراً دون توقف. أي خصائص البيئة الإلكترونية يمثل ذلك؟", options: ["التفاعلية ثنائية الاتجاه", "سرعة التغيير والديناميكية", "التوافر على مدار الساعة", "التخصيص المبني على البيانات"], answer: 2, explanation: "التوافر 24/7." },
+          { q: "انخفضت مبيعات متجر مع ثبات عدد الزوار وارتفاع عدد السلات المتروكة. أين يقع التسرب في القمع؟", options: ["في مرحلة الوعي", "في مرحلة الفعل والشراء", "في مرحلة الاهتمام", "في مرحلة الولاء"], answer: 1, explanation: "ترك السلة يحدث في مرحلة الفعل والشراء (BOFU)." },
+          { q: "ما الفرق الجوهري بين التسويق عبر محركات البحث والتسويق عبر وسائل التواصل؟", options: ["الأول يلتقط طلباً قائماً والثاني يوقظ طلباً كامناً", "الأول يصنع الطلب والثاني يلتقطه", "كلاهما يلتقط طلباً قائماً بالقدر نفسه", "الأول مدفوع دائماً والثاني مجاني دائماً"], answer: 0, explanation: "البحث يلتقط طلباً نشطاً والسوشيال يوقظ طلباً كامناً." },
+          { q: "ما الغرض الأساسي من المنشورين الشخصيين في قاعدة المحتوى 5-3-2؟", options: ["إضفاء الطابع الإنساني وبناء علاقة مع المتابع", "زيادة المبيعات المباشرة", "تحسين ترتيب الصفحة في محركات البحث", "خفض تكلفة الإعلان المدفوع"], answer: 0, explanation: "إظهار الجانب الإنساني وبناء علاقة قريبة مع الجمهور." },
+          { q: "معلن (أ) قدم عرضاً 4 دولارات ونقاط جودته 2، ومعلن (ب) قدم عرضاً دولارين ونقاط جودته 5. أي الإعلانين يظهر أولاً؟", options: ["المعلن (ب) لأن ترتيب إعلانه 10 مقابل 8", "المعلن (أ) لأنه يدفع ضعف ما يدفعه الآخر", "يظهران في المرتبة نفسها", "يتحدد الأمر بحجم الميزانية اليومية وحدها"], answer: 0, explanation: "ترتيب (ب) = 2×5 = 10، وترتيب (أ) = 4×2 = 8." },
+          { q: "حملة حققت عدداً كبيراً من النقرات وقليلاً من المبيعات. أي المؤشرات يكشف هذه المشكلة؟", options: ["معدل النقر CTR لأنه أسرع في إتمام المعاملة", "عدد مرات الظهور لأنه أقل تكلفة على التاجر", "تكلفة الألف ظهور", "معدل التحويل"], answer: 3, explanation: "انخفاض معدل التحويل يكشف ضعف تحويل الزوار إلى مشترين." },
+          { q: "لماذا يعد الدفع عند الاستلام أكثر وسائل الدفع شيوعاً في بعض الأسواق الناشئة؟", options: ["لأنه أسرع في إتمام المعاملة", "لأنه أقل تكلفة على التاجر", "لضعف ثقة المستهلك في الدفع المسبق عبر الإنترنت", "لأنه يتيح تتبع الشحنة بدقة أعلى"], answer: 2, explanation: "بسبب مخاوف الثقة والأمان لدى بعض المستهلكين." },
+          { q: "نظام يرسل رسالة ترحيب تلقائية لكل عميل جديد فور تسجيله. أي أنواع نظم إدارة علاقات العملاء يمثل ذلك؟", options: ["النوع التشغيلي", "النوع التحليلي", "النوع التعاوني", "نظام دعم القرار"], answer: 0, explanation: "CRM التشغيلي يختص بأتمتة التسويق والمبيعات والخدمة اليومية." },
+          { q: "ما الوظيفة الأساسية لمكوّن قاعدة بيانات العملاء داخل نظام إدارة علاقات العملاء؟", options: ["إرسال الحملات التسويقية تلقائياً", "تكوين ملف موحد لكل عميل يجمع بياناته ومشترياته وتفاعلاته", "إدارة تذاكر الشكاوى والدردشة", "ربط النظام بشركات الشحن"], answer: 1, explanation: "تكوين ملف العميل الموحد (Customer 360)." },
+          { q: "ما الذي يميز الهدف المصاغ وفق معايير SMART عن الهدف العام؟", options: ["أنه أكثر طموحاً في الأرقام المستهدفة", "أنه يُصاغ بلغة تسويقية جذابة", "أنه محدد وقابل للقياس بمؤشر وإطار زمني", "أنه يُراجع في نهاية العام فقط"], answer: 2, explanation: "معايير SMART تضمن الوضوح والقياس والالتزام الزمني." },
+          { q: "لماذا يعد التسويق عبر البريد الإلكتروني أعلى القنوات الرقمية عائداً؟", options: ["لأن تكلفة إرساله ترتفع مع كل مشترك جديد", "لأنه يصل إلى جمهور لم يسمع بالعلامة من قبل", "لأن المشترك وافق مسبقاً على التواصل وتكلفة الإرسال شبه ثابتة", "لأنه لا يحتاج إلى قياس أو متابعة"], answer: 2, explanation: "الإذن المسبق وانخفاض التكلفة يرفعان العائد (ROI)." },
+          { q: "ما المقصود بالبعد الأخلاقي في التجارة الإلكترونية عند عرض المنتجات؟", options: ["إخفاء رسوم الشحن حتى خطوة الدفع الأخيرة", "عرض صور ومواصفات مطابقة للواقع وأسعار شاملة وواضحة", "نشر تقييمات مكتوبة بأسماء غير حقيقية", "تغيير السعر تلقائياً حسب جهاز الزائر"], answer: 1, explanation: "الصدق والشفافية في المواصفات والأسعار." },
+          { q: "ما الغرض من صفحة الهبوط Landing Page في المتجر الإلكتروني؟", options: ["عرض كل منتجات المتجر دفعة واحدة", "توجيه الزائر القادم من حملة بعينها إلى إجراء واحد محدد", "استبدال الصفحة الرئيسية للموقع", "الاستغناء عن قاعدة بيانات العملاء"], answer: 1, explanation: "التركيز على إجراء تحويل واحد محدد (CTA)." },
+          { q: "ما الفائدة الأساسية من ربط بوابة الدفع وشركة الشحن بنظام إدارة علاقات العملاء؟", options: ["خفض عدد المنتجات المعروضة", "إلغاء الحاجة إلى قياس رضا العملاء", "تخزين بيانات العملاء المسجلين", "حساب قيمة العميل وتتبع طلباته تلقائياً دون عمل يدوي"], answer: 3, explanation: "التكامل يؤتمت التتبع ويحسب قيمة العميل بدقة." },
+          { q: "يُعد تقديم طلب إجازة عبر نظام الموارد البشرية نشاط تجارة إلكترونية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ هو نشاط أعمال إلكترونية." },
+          { q: "تشمل الأعمال الإلكترونية الأنشطة الداخلية للمنشأة وعلاقاتها بمورديها وموظفيها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "ظهر المحتوى الذي ينتجه المستخدمون في مرحلة الويب الساكن Web1.0.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ ظهر في Web 2.0." },
+          { q: "تتميز مرحلة الويب التفاعلي Web 2.0 بمواقع ثابتة لا تقبل مشاركة المستخدم.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ Web 2.0 تفاعلي وتشاركي." },
+          { q: "يشير نموذج B2B إلى المعاملات التي تتم بين منشأة وأخرى.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Business to Business." },
+          { q: "تتسم البيئة الإلكترونية بالاستقرار النسبي، فلا تتغير إلا على نحو بطيء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ تتسم بالديناميكية والتغير السريع." },
+          { q: "خفضت البيئة الإلكترونية تكاليف التشغيل على الشركات مقابل استثمارات في البنية التقنية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يمثل الحرفان FU في المصطلحات TOFU و MOFU و BOFU كلمة Funnel أي القمع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ Top/Middle/Bottom of Funnel." },
+          { q: "يرتفع معدل التفاعل عادة كلما كبر حجم جمهور المؤثر.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ ينخفض معدل التفاعل النسبي كلما كبر الجمهور." },
+          { q: "تعد المنطقة العربية من أعلى مناطق العالم في معدلات استخدام وسائل التواصل الاجتماعي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "عند المقارنة بين مفهومي الأعمال الإلكترونية والتجارة الإلكترونية، أي العبارات التالية دقيقة؟", options: ["الأعمال الإلكترونية والتجارة الإلكترونية مفهوم واحد باسمين مختلفين", "الأعمال الإلكترونية أوسع لأنها تضم التجارة الإلكترونية وعمليات داخلية أخرى", "التجارة الإلكترونية أوسع لأنها تضم الأعمال الإلكترونية", "لا توجد علاقة تربط بين المفهومين"], answer: 1, explanation: "الأعمال الإلكترونية هي المفهوم الأشمل." },
+          { q: "ارتفاع نسبة الزوار الذين يفتحون صفحة واحدة ثم يغادرون الموقع دون أي تفاعل ينعكس على أي مؤشر؟", options: ["معدل الارتداد", "معدل التحويل", "متوسط قيمة الطلب", "معدل النقر"], answer: 0, explanation: "معدل الارتداد (Bounce Rate)." },
+          { q: "يُعد ربط بوابة الدفع وشركة الشحن بنظام إدارة علاقات العملاء عملاً لا فائدة منه في قياس الأداء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ التكامل ضروري لتتبع الطلبات وحساب CLV." },
+          { q: "موقع لتعلم اللغات يتيح الدروس الأساسية مجاناً إلى الأبد، ويطلب اشتراكاً لإزالة الإعلانات وفتح الدروس المتقدمة. أي نماذج الإيراد ينطبق عليه؟", options: ["نموذج العمولة", "نموذج الفريميوم", "نموذج الإعلانات فقط", "نموذج البيع المباشر"], answer: 1, explanation: "نموذج الفريميوم (Freemium)." },
+          { q: "تشمل الأعمال الإلكترونية - إلى جانب البيع والشراء - العمليات الداخلية للمنشأة مثل إدارة المخزون والموارد البشرية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يكلف اكتساب العميل الجديد من خمسة إلى سبعة أضعاف تكلفة الاحتفاظ بعميل حالي.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة؛ لذا تركز CRM على الولاء والاحتفاظ." },
+          { q: "المزيج التسويقي الرقمي سباعي العناصر 7Ps، ما العناصر الثلاثة التي أضيفت إلى المزيج الرباعي التقليدي؟", options: ["المكان والسعر والترويج", "التسعير والتوزيع والعلامة", "الأشخاص والعمليات والدليل المادي", "الجودة والسرعة والثقة"], answer: 2, explanation: "People, Process, Physical Evidence." },
+          { q: "يجوز للمتجر الإلكتروني استخدام بيانات عملائه لأغراض تسويقية دون الحصول على موافقتهم.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ يتطلب موافقة صريحة احتراماً للخصوصية." },
+          { q: "يتطلب الدفع بالمحفظة الإلكترونية إدخال بيانات البطاقة كاملة في كل عملية شراء.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ المحفظة تحفظ البيانات مشفرة للدفع السريع." },
+          { q: "حملة بلغ عائدها على الاستثمار صفراً تعني أن الشركة خسرت كل ما أنفقته عليها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ صفر يعني نقطة التعادل." },
+          { q: "يقيس مؤشر تكلفة الاستحواذ CPA ما تنفقه المنشأة للحصول على عميل جديد.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يتضمن المتجر الإلكتروني المتكامل كتالوج المنتجات وسلة التسوق ونظام الدفع.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يتكون المزيج التسويقي الرقمي من سبعة عناصر تبدأ كلها بحرف P في الإنجليزية.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "يُحسب ترتيب الإعلان في محركات البحث بضرب قيمة العرض في نقاط الجودة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "فعّل متجر إلكتروني شهادة SSL على موقعه. ما الأثر المباشر لهذا الإجراء؟", options: ["تشفير البيانات المتبادلة بين متصفح العميل وخادم المتجر", "مضاعفة سرعة تحميل صفحات المتجر", "إلغاء الحاجة إلى بوابة دفع إلكتروني", "ضمان تصدر المتجر نتائج محركات البحث"], answer: 0, explanation: "تشفير البيانات وحماية خصوصية المستخدم." },
+          { q: "شراء نظام متطور لإدارة علاقات العملاء يكفي وحده لنجاح المنظومة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ لا بد من تكامل الاستراتيجية والثقافة والتدريب." },
+          { q: "تعتمد محركات البحث حالياً نسخة سطح المكتب من الموقع أساساً للفهرسة قبل نسخة الجوال.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 1, explanation: "العبارة خاطئة؛ نسخة الجوال هي الأساس (Mobile-First)." },
+          { q: "يضيق قمع التسويق كلما انتقلنا من أعلاه إلى أسفله لأن عدداً من العملاء المحتملين يتسرب في كل مرحلة.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "تتميز الكلمات المفتاحية الطويلة (Long-tail) بانخفاض حجم البحث عليها وارتفاع معدل تحويلها.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." },
+          { q: "تتيح المنصات الجاهزة إنشاء متجر إلكتروني كامل دون كتابة كود برمجي من الصفر.", options: ["العبارة صحيحة", "العبارة خاطئة"], answer: 0, explanation: "العبارة صحيحة." }
+        ]
+      }
+    ];
+
+    let currentExam = null;
+    let studentName = "";
+    let userAnswers = {};
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    function showModal(title, text, buttons) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-text").textContent = text;
+      const actions = document.getElementById("modal-actions");
+      actions.innerHTML = "";
+      buttons.forEach(btn => {
+        const b = document.createElement("button");
+        b.className = `btn ${btn.cls}`;
+        b.textContent = btn.label;
+        b.onclick = () => {
+          document.getElementById("custom-modal").classList.add("hidden");
+          if (btn.onClick) btn.onClick();
+        };
+        actions.appendChild(b);
+      });
+      document.getElementById("custom-modal").classList.remove("hidden");
+    }
+
+    function init() {
+      const grid = document.getElementById("exams-list");
+      grid.innerHTML = "";
+      EXAMS_DATA.forEach(exam => {
+        const card = document.createElement("div");
+        card.className = "exam-card";
+        card.innerHTML = `
+          <div>
+            <span class="exam-tag">${exam.tag}</span>
+            <h3>${exam.title}</h3>
+            <p>${exam.description}</p>
+          </div>
+          <div>
+            <div class="exam-meta">
+              <span>📝 ${exam.questions.length} سؤالاً</span>
+              <span>🏆 الشهادة من ${exam.certMinScore}</span>
+            </div>
+            <button class="btn btn-primary" onclick="selectExam('${exam.id}')">دخول الاختبار</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectExam(id) {
+      currentExam = EXAMS_DATA.find(e => e.id === id);
+      if (!currentExam) return;
+      document.getElementById("selected-exam-tag").textContent = currentExam.tag;
+      document.getElementById("selected-exam-title").textContent = currentExam.title;
+      document.getElementById("selected-exam-desc").textContent = currentExam.description;
+      document.getElementById("selected-exam-cert-rule").textContent =
+        `🏆 شرط الحصول على شهادة التقدير: تحقيق ${currentExam.certMinScore} درجة فأكثر من ${currentExam.questions.length}. أدخل اسمك بدقة ليظهر على الشهادة.`;
+      showScreen("name-screen");
+    }
+
+    function startQuiz() {
+      const input = document.getElementById("student-name-input").value.trim();
+      if (!input) {
+        showModal("تنبيه", "من فضلك أدخل اسمك ثلاثياً أولاً ليظهر في شهادة التقدير.", [
+          { label: "حسناً", cls: "btn-primary" }
+        ]);
+        return;
+      }
+      studentName = input;
+      userAnswers = {};
+      secondsElapsed = 0;
+
+      document.getElementById("quiz-header-title").textContent = currentExam.title;
+      document.getElementById("quiz-student-badge").textContent = `الطالب: ${studentName}`;
+      renderQuiz();
+      showScreen("quiz-screen");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const m = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+        const s = String(secondsElapsed % 60).padStart(2, "0");
+        document.getElementById("quiz-timer").textContent = `⏱ ${m}:${s}`;
+      }, 1000);
+    }
+
+    function renderQuiz() {
+      const nav = document.getElementById("nav-dots");
+      const container = document.getElementById("questions-container");
+      nav.innerHTML = "";
+      container.innerHTML = "";
+      const letters = ["أ", "ب", "ج", "د"];
+
+      currentExam.questions.forEach((q, idx) => {
+        const dot = document.createElement("button");
+        dot.className = "nav-dot";
+        dot.id = `dot-${idx}`;
+        dot.textContent = idx + 1;
+        dot.onclick = () => document.getElementById(`q-card-${idx}`).scrollIntoView({ behavior: "smooth", block: "center" });
+        nav.appendChild(dot);
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.id = `q-card-${idx}`;
+        const optsHtml = q.options.map((opt, oIdx) => `
+          <div class="option-item" id="opt-${idx}-${oIdx}" onclick="chooseOption(${idx}, ${oIdx})">
+            <span class="option-letter">${letters[oIdx] || oIdx + 1}</span>
+            <span>${opt}</span>
+          </div>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">سؤال ${idx + 1} من ${currentExam.questions.length}</span>
+            <span class="q-type">${q.options.length === 2 ? "صواب وخطأ" : "اختيار من متعدد"}</span>
+          </div>
+          <div class="q-text">${q.q}</div>
+          <div class="options-list">${optsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+      updateProgress();
+    }
+
+    function chooseOption(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      const q = currentExam.questions[qIdx];
+      q.options.forEach((_, i) => {
+        const el = document.getElementById(`opt-${qIdx}-${i}`);
+        el.classList.toggle("selected", i === oIdx);
+      });
+      document.getElementById(`dot-${qIdx}`).classList.add("answered");
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = currentExam.questions.length;
+      document.getElementById("quiz-progress-text").textContent = `تمت الإجابة: ${answeredCount} / ${total}`;
+      document.getElementById("progress-fill").style.width = `${(answeredCount / total) * 100}%`;
+    }
+
+    function requestSubmit() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = currentExam.questions.length;
+      if (answeredCount < total) {
+        showModal(
+          "تأكيد تسليم الاختبار",
+          `لقد أجبت على ${answeredCount} من ${total} سؤالاً. هل تريد تسليم الاختبار وعرض النتيجة الآن؟`,
+          [
+            { label: "نعم، تسليم الآن", cls: "btn-success", onClick: finalizeQuiz },
+            { label: "استكمال الإجابة", cls: "btn-outline" }
+          ]
+        );
+      } else {
+        finalizeQuiz();
+      }
+    }
+
+    function finalizeQuiz() {
+      clearInterval(timerInterval);
+      const total = currentExam.questions.length;
+      let score = 0;
+      currentExam.questions.forEach((q, idx) => {
+        if (userAnswers[idx] === q.answer) score++;
+      });
+
+      const percent = Math.round((score / total) * 100);
+      document.getElementById("res-score").textContent = `${score} / ${total}`;
+      document.getElementById("res-percent").textContent = `${percent}%`;
+      document.getElementById("res-title").textContent = `نتيجة الطالب: ${studentName}`;
+      document.getElementById("res-subtitle").textContent =
+        `${currentExam.title} • الزمن المستغرق: ${document.getElementById("quiz-timer").textContent.replace("⏱ ", "")}`;
+
+      const certSec = document.getElementById("certificate-section");
+      const noCert = document.getElementById("no-cert-msg");
+
+      if (score >= currentExam.certMinScore) {
+        certSec.classList.remove("hidden");
+        noCert.classList.add("hidden");
+        document.getElementById("cert-name-display").textContent = studentName;
+        document.getElementById("cert-exam-display").textContent =
+          `وذلك لاجتياز (${currentExam.title}) بدرجة ${score} من ${total}`;
+        const today = new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+        document.getElementById("cert-date-display").textContent = today;
+      } else {
+        certSec.classList.add("hidden");
+        noCert.classList.remove("hidden");
+        noCert.textContent =
+          `حصلت على ${score} من ${total}. للحصول على شهادة التقدير في هذا الاختبار يلزم تحقيق ${currentExam.certMinScore} درجة فأكثر. راجع التعليلات بالأسفل وحاول مرة أخرى!`;
+      }
+
+      renderReview("all");
+      showScreen("result-screen");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReview(filter) {
+      const container = document.getElementById("review-container");
+      container.innerHTML = "";
+      currentExam.questions.forEach((q, idx) => {
+        const uAns = userAnswers[idx];
+        const isCorrect = uAns === q.answer;
+        if (filter === "wrong" && isCorrect) return;
+        if (filter === "correct" && !isCorrect) return;
+
+        const div = document.createElement("div");
+        div.className = `review-card ${isCorrect ? "correct" : "wrong"}`;
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:8px;">
+            <span>سؤال ${idx + 1}</span>
+            <span style="color:${isCorrect ? "var(--success)" : "var(--danger)"};">
+              ${isCorrect ? "✓ إجابة صحيحة" : "✗ إجابة خاطئة"}
+            </span>
+          </div>
+          <div style="font-weight:700; margin-bottom:10px;">${q.q}</div>
+          <div style="font-size:0.92rem; margin-bottom:4px;">
+            <strong>إجابتك:</strong> ${uAns !== undefined ? q.options[uAns] : "لم تتم الإجابة"}
+          </div>
+          <div style="font-size:0.92rem; color:var(--success);">
+            <strong>الإجابة الصحيحة:</strong> ${q.options[q.answer]}
+          </div>
+          <div class="explanation-box">
+            <strong>💡 التعليل والتفسير:</strong> ${q.explanation}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function filterReview(type) { renderReview(type); }
+
+    async function downloadCertPNG() {
+      try {
+        const el = document.getElementById("certificate-capture");
+        const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+        const link = document.createElement("a");
+        link.download = `شهادة_تقدير_${studentName.replace(/\s+/g, "_")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } catch (e) {
+        showModal("تنبيه", "تعذر تحميل الصورة، يمكنك استخدام زر طباعة التقرير لحفظها.", [{ label: "حسناً", cls: "btn-primary" }]);
+      }
+    }
+
+    async function downloadCertPDF() {
+      try {
+        const el = document.getElementById("certificate-capture");
+        const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+        const imgData = canvas.toDataURL("image/png");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width, canvas.height] });
+        pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
+        pdf.save(`شهادة_تقدير_${studentName.replace(/\s+/g, "_")}.pdf`);
+      } catch (e) {
+        showModal("تنبيه", "تعذر تحميل ملف PDF، يمكنك استخدام زر طباعة التقرير.", [{ label: "حسناً", cls: "btn-primary" }]);
+      }
+    }
+
+    function requestExit() {
+      showModal(
+        "الخروج من الاختبار",
+        "هل أنت متأكد من الخروج والعودة للرئيسية؟ سيتم فقدان إجاباتك الحالية.",
+        [
+          { label: "نعم، خروج", cls: "btn-primary", onClick: goHome },
+          { label: "البقاء في الاختبار", cls: "btn-outline" }
+        ]
+      );
+    }
+
+    function goHome() {
+      clearInterval(timerInterval);
+      showScreen("home-screen");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showScreen(id) {
+      ["home-screen", "name-screen", "quiz-screen", "result-screen"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
